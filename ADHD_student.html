@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>專注之外：ADHD 課堂沉浸式體驗</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei","Heiti TC",sans-serif;background:#111;color:#222}
+canvas{display:block;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+.hidden{display:none!important}
+body.control .adhd-only{display:none!important}
+
+.screen{position:fixed;inset:0;overflow:auto;background:linear-gradient(135deg,#1d3b53,#2b5876 55%,#4e4376);color:#fff;z-index:60;display:flex;justify-content:center;align-items:flex-start;padding:36px 14px}
+.screen .inner{max-width:880px;width:100%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);border-radius:18px;padding:26px 30px;backdrop-filter:blur(6px);line-height:1.75}
+.screen h1{margin:0 0 4px;font-size:2rem}
+.screen h2{margin-top:26px;border-bottom:1px solid #fff4;padding-bottom:6px}
+.sub{opacity:.85;margin-top:0}
+.warn{background:#ffb30022;border:1px solid #ffb300aa;border-radius:10px;padding:10px 14px}
+.settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:14px 0}
+.settings .box{background:#0003;border-radius:10px;padding:10px 14px}
+.settings label{display:block;cursor:pointer}
+select{font-size:1rem;padding:4px 8px;border-radius:6px}
+.btn{font-family:inherit;font-size:1.05rem;padding:10px 22px;border:none;border-radius:10px;background:#ff7a59;color:#fff;cursor:pointer;font-weight:bold;box-shadow:0 4px 0 #c4502f;margin:6px 6px 6px 0}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #c4502f}
+.btn.alt{background:#3d8bfd;box-shadow:0 4px 0 #245bb0}
+.btn.big{font-size:1.4rem;padding:14px 34px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+
+#hud{position:fixed;top:0;left:0;right:0;display:flex;gap:10px;align-items:center;padding:10px 14px;background:linear-gradient(#000b,#0000);color:#fff;z-index:10;pointer-events:none;font-size:14px;flex-wrap:wrap}
+.pill{background:#0006;border-radius:20px;padding:5px 12px;display:flex;align-items:center;gap:8px}
+#timer.urgent{background:#c62828;animation:pulse .6s infinite alternate}
+.bar{display:inline-block;width:120px;height:11px;background:#fff3;border-radius:6px;overflow:hidden}
+.bar>i{display:block;height:100%;width:100%;background:#4cd964;transition:width .15s}
+
+#panel{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);width:min(780px,95vw);max-height:45vh;overflow:auto;border-radius:14px;padding:14px 20px;box-shadow:0 10px 40px #0008;z-index:12;
+background:#fffdf3 repeating-linear-gradient(#fffdf3 0 31px,#dbe7f3 31px 32px);border-left:7px solid #e57373;transition:opacity .15s}
+#panel h3{margin:4px 0 8px}
+#panel .q{margin:8px 0 12px}
+.opts{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:4px}
+.opts label{cursor:pointer;background:#fff;border:1px solid #ccd;border-radius:8px;padding:3px 10px}
+.note{min-height:46px;border:2px dashed #9ab;border-radius:10px;padding:8px;font-size:1.3rem;background:#fff;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.note span{background:#e3f2fd;border-radius:6px;padding:2px 8px}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.tile{font-family:inherit;font-size:1.2rem;padding:6px 14px;border-radius:8px;border:2px solid #5c6bc0;background:#fff;cursor:pointer}
+.tile:disabled{opacity:.25}
+.calc input{font-size:1.1rem;width:110px;padding:4px 8px;border-radius:6px;border:1px solid #99a}
+.muted{color:#667}
+.msg{color:#c62828;font-weight:bold;min-height:1.4em}
+
+#subtitle{position:fixed;top:58px;left:50%;transform:translateX(-50%);width:min(820px,94vw);background:#000c;color:#fff;font-size:1.25rem;padding:10px 18px;border-radius:12px;z-index:11;text-align:center;display:none}
+#subtitle b{color:#ffd54f}
+
+#thoughts{position:fixed;inset:0;pointer-events:none;z-index:20}
+.thought{position:absolute;pointer-events:auto;background:#fff;border-radius:28px;padding:10px 18px;font-size:1.1rem;box-shadow:0 6px 24px #0005;cursor:pointer;max-width:320px;animation:float 5.5s ease-in-out forwards;border:2px solid #b39ddb}
+.thought.shame{border-color:#ef9a9a;background:#fff5f5;color:#8e2020}
+.thought.pop{animation:pop .2s forwards}
+@keyframes float{0%{opacity:0;transform:translateY(20px) scale(.8)}12%{opacity:1;transform:translateY(0) scale(1)}85%{opacity:1}100%{opacity:0;transform:translateY(-40px)}}
+@keyframes pop{to{transform:scale(1.3);opacity:0}}
+@keyframes pulse{to{filter:brightness(1.4)}}
+@keyframes shakeX{0%,100%{transform:translateX(-50%)}25%{transform:translateX(calc(-50% - 10px))}75%{transform:translateX(calc(-50% + 10px))}}
+
+#vignette{position:fixed;inset:0;pointer-events:none;z-index:5;background:radial-gradient(ellipse at center,transparent 40%,rgba(15,0,30,.9) 100%);opacity:0}
+#redflash{position:fixed;inset:0;pointer-events:none;z-index:6;background:radial-gradient(ellipse at center,transparent 30%,rgba(200,0,0,.55) 100%);opacity:0;transition:opacity .5s}
+#scold{position:fixed;top:20%;left:50%;transform:translateX(-50%);z-index:30;background:#b71c1c;color:#fff;padding:16px 28px;border-radius:14px;font-size:1.6rem;font-weight:bold;display:none;box-shadow:0 10px 40px #000a;text-align:center;max-width:90vw;animation:shakeX .35s 2}
+#scold small{font-size:1rem;opacity:.85;font-weight:normal}
+#lookHint{position:fixed;top:42%;left:50%;transform:translateX(-50%);z-index:9;background:#000b;color:#fff;padding:10px 18px;border-radius:10px;display:none;pointer-events:none}
+#hint{position:fixed;left:10px;bottom:10px;color:#fff;font-size:12.5px;background:#0008;padding:6px 10px;border-radius:8px;z-index:11;max-width:240px;line-height:1.5}
+#card{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:#0008;padding:16px}
+#card .inner{max-width:620px;background:#fff;color:#222;border-radius:16px;padding:24px 28px;line-height:1.75;box-shadow:0 20px 60px #000a}
+#monologue{position:fixed;inset:0;z-index:45;display:none;align-items:center;justify-content:center;background:#000d;color:#fff;font-size:1.5rem;text-align:center;padding:30px;line-height:2}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.stat{background:#0003;border-radius:10px;padding:10px 14px}
+.stat b{font-size:1.6rem;display:block}
+.rq{margin:14px 0}
+.rq textarea{width:100%;min-height:80px;border-radius:8px;border:none;padding:10px;font-family:inherit;font-size:1rem}
+table.res{width:100%;border-collapse:collapse}
+table.res td,table.res th{border-bottom:1px solid #fff3;padding:6px;text-align:left}
+</style>
+</head>
+<body>
+
+<!-- 開始畫面 -->
+<div id="startScreen" class="screen"><div class="inner">
+  <h1>🧠 專注之外</h1>
+  <p class="sub">ADHD 課堂沉浸式體驗｜教育心理學教師工作坊</p>
+  <p>在這個 3D 模擬中，你會化身一位有 <b>ADHD（注意力不足／過動症）</b>的初中二年級學生「小明」，上一節科學課。你要像平常的學生一樣：聽指示、抄筆記、做練習。</p>
+  <p>小明其實很想好好表現。可是……</p>
+  <div class="warn">⚠️ <b>內容提示：</b>體驗中會出現責罵、同學竊笑、輕微燈光閃爍及急促聲效。對光線敏感的參加者，請勾選「減少閃爍」。建議佩戴耳機。</div>
+
+  <h2>⚙️ 設定</h2>
+  <div class="settings">
+    <div class="box"><b>體驗模式</b>
+      <label><input type="radio" name="mode" value="adhd" checked> ADHD 體驗模式</label>
+      <label><input type="radio" name="mode" value="control"> 對照模式（同一課室，沒有 ADHD 的特徵）</label>
+    </div>
+    <div class="box"><b>老師語音</b><br>
+      <select id="voiceSel"><option value="zh-TW">國語（zh-TW）</option><option value="zh-HK">粵語（zh-HK）</option><option value="off">關閉</option></select>
+    </div>
+    <div class="box"><b>其他</b>
+      <label><input type="checkbox" id="soundChk" checked> 音效</label>
+      <label><input type="checkbox" id="flickerChk"> 減少閃爍</label>
+    </div>
+  </div>
+
+  <h2>🎮 操作方法</h2>
+  <ul>
+    <li><b>拖曳滑鼠／手指</b>：轉動視線（視線要保持在黑板和筆記上）</li>
+    <li><b>點擊</b>：回答問題、選擇詞語</li>
+    <li><b>空白鍵</b>：做小動作（敲筆），可以減輕「坐立不安」，但會發出聲音</li>
+    <li><b>點擊冒出來的念頭</b>：把它趕走</li>
+  </ul>
+  <p class="muted" style="color:#cfd8e3">＊本模擬只是簡化呈現部分 ADHD 學生常見的經驗。每位學生的情況都不同（分為注意力不足型、過動／衝動型及混合型），不能代替專業評估。</p>
+  <button id="startBtn" class="btn big">🚪 進入課室</button>
+</div></div>
+
+<!-- 遊戲介面 -->
+<div id="hud" class="hidden">
+  <div class="pill" id="taskName">—</div>
+  <div class="pill" id="timer">—</div>
+  <div class="pill adhd-only">專注力 <span class="bar"><i id="focusBar"></i></span></div>
+  <div class="pill adhd-only">坐立不安 <span class="bar"><i id="fidgetBar" style="background:#ff9f43;width:0"></i></span></div>
+  <div class="pill" id="scoldCount">😣 被責罵：0</div>
+</div>
+<div id="subtitle"></div>
+<div id="panel" class="hidden"></div>
+<div id="thoughts"></div>
+<div id="vignette"></div>
+<div id="redflash"></div>
+<div id="scold"></div>
+<div id="lookHint">↩ 你的視線離開了黑板和筆記……拖曳畫面回到前方</div>
+<div id="hint" class="hidden">🖱 拖曳：轉動視線<br><span class="adhd-only">⌨ 空白鍵：小動作（敲筆）<br>💭 點擊念頭：把它趕走</span></div>
+<div id="card"></div>
+<div id="monologue"></div>
+
+<!-- 結束畫面 -->
+<div id="endScreen" class="screen hidden"><div class="inner" id="endInner"></div></div>
+
+<script type="importmap">
+{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+
+/* ================= 狀態 ================= */
+const params = new URLSearchParams(location.search);
+const S = {
+  mode: params.get('mode')==='control' ? 'control' : 'adhd',
+  sound:true, voice:'zh-TW', lowFlicker:false,
+  running:false, paused:true, step:-1,
+  timeLeft:0, timerOn:false, onTimeout:null, onTick:null,
+  focus:1, fidget:0, tapCount:0, urge:0, urgeOn:false, urgeTime:0,
+  scolds:[], distractions:0, lookAway:0, lookStreak:0,
+  scoldCD:0, scolding:false, blocked:false, results:[], nextD:6,
+  drift:{t:0}, shakeT:0, flickerT:0, erase:null, lf:1
+};
+document.querySelector(`input[name=mode][value=${S.mode}]`).checked = true;
+
+const $ = id => document.getElementById(id);
+const panel=$('panel'), subtitle=$('subtitle'), thoughtsEl=$('thoughts'), scoldEl=$('scold');
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const fmt = s => { s=Math.max(0,Math.ceil(s)); return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`; };
+let timers=[];
+const later=(fn,ms)=>{const id=setTimeout(fn,ms);timers.push(id);return id;};
+const clearLater=()=>{timers.forEach(clearTimeout);timers=[];};
+
+/* ================= 文字內容 ================= */
+const THOUGHTS = ['放學要去買文具……還是先回家玩遊戲？','剛剛老師說第幾頁？','我午餐吃了什麼？好像是咖哩……',
+ '為甚麼黑板擦是長方形的？','週末會不會下雨？','等等，我剛才在做甚麼？','快點、快點、快點……','那首歌一直在腦海裡播……',
+ '我明明很想專心的……','大家都寫好了嗎？','鉛筆有點鈍，要不要削一下？','如果把黏土丟進水裡，會像潛水艇一樣沉下去嗎？','肚子好像有點餓'];
+const SHAME = ['我不是故意的……','為甚麼我總是做不好？','大家都在看我……','我真的有在努力啊。','我是不是很笨？','又來了……'];
+const SCOLD = {
+  look:['你在看哪裡？上課專心一點！','窗外有甚麼好看？又在發呆！','我在上面講課，你在下面做白日夢？'],
+  fidget:['坐好！不要搖椅子！','你可以安靜坐好一分鐘嗎？別搗蛋！','整天動來動去，你是不是故意的？'],
+  tap:['誰在敲桌子？不要再吵了！','你再敲，我就把你的筆收起來！'],
+  late:['全班都做完了，就只有你還沒好！','你根本就沒有用心做！','每次都是你拖拖拉拉。'],
+  wrong:['我剛才不是講過了嗎？你有在聽嗎？','這麼簡單也錯？你根本沒專心！'],
+  blurt:['我叫你舉手，誰叫你插嘴？沒禮貌！','你可不可以不要每次都搶著說？很頑皮！']
+};
+
+/* ================= 音效 ================= */
+let AC=null;
+const ac=()=>{ if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)(); return AC; };
+function tone(f,d,type='sine',v=.1,f2){
+  if(!S.sound) return; const c=ac(),o=c.createOscillator(),g=c.createGain(),t=c.currentTime;
+  o.type=type; o.frequency.setValueAtTime(f,t); if(f2) o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g).connect(c.destination); o.start(t); o.stop(t+d+.05);
+}
+function noise(d,v=.1,ft='highpass',freq=2000,q=1){
+  if(!S.sound) return; const c=ac(),t=c.currentTime;
+  const buf=c.createBuffer(1,Math.max(1,c.sampleRate*d),c.sampleRate),data=buf.getChannelData(0);
+  for(let i=0;i<data.length;i++) data[i]=Math.random()*2-1;
+  const src=c.createBufferSource(); src.buffer=buf;
+  const fl=c.createBiquadFilter(); fl.type=ft; fl.frequency.value=freq; fl.Q.value=q;
+  const g=c.createGain(); g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  src.connect(fl).connect(g).connect(c.destination); src.start(t);
+}
+const sfx={
+  chirp(){tone(2600,.07,'sine',.06,4200);setTimeout(()=>tone(3000,.09,'sine',.05,3800),110);},
+  tap(v){noise(.03,v??(S.mode==='adhd'?.4:.12),'bandpass',2500,4);},
+  tick(){noise(.02,.45,'highpass',5000,1);tone(1800,.02,'square',.03);},
+  hum(d){tone(110,d,'sawtooth',.02);tone(220,d,'sine',.015);},
+  step(){noise(.09,.4,'lowpass',260,1);},
+  door(){tone(140,.25,'square',.05,60);noise(.25,.35,'lowpass',400,1);},
+  whisper(){for(let i=0;i<7;i++)setTimeout(()=>noise(.35,.07,'bandpass',1800+Math.random()*1500,.8),i*360);},
+  squeak(){tone(480,.5,'sawtooth',.06,1150);},
+  giggle(){[0,120,240,360,520].forEach((t,i)=>setTimeout(()=>tone(700+i*60+Math.random()*80,.09,'triangle',.05),t));},
+  slam(){noise(.15,.5,'lowpass',500,1);tone(90,.2,'sine',.25);},
+  heart(){tone(65,.12,'sine',.45);setTimeout(()=>tone(60,.12,'sine',.35),180);},
+  ok(){tone(880,.15,'sine',.08);setTimeout(()=>tone(1320,.2,'sine',.08),120);},
+  bad(){tone(200,.25,'square',.04,150);},
+  bell(){[784,659,698,523].forEach((f,i)=>setTimeout(()=>tone(f,.9,'sine',.12),i*600));}
+};
+function speak(text,angry=false){
+  if(S.voice==='off'||!window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text); u.lang=S.voice;
+  const vs=speechSynthesis.getVoices();
+  const v=vs.find(v=>v.lang.replace('_','-').toLowerCase()===S.voice.toLowerCase())||vs.find(v=>/zh/i.test(v.lang));
+  if(v) u.voice=v; u.rate=angry?1.15:1.02; u.pitch=angry?.8:1; u.volume=1;
+  speechSynthesis.speak(u);
+}
+
+/* ================= 3D 場景 ================= */
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth,innerHeight);
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+document.body.prepend(renderer.domElement);
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0xdfe8ec);
+const camera=new THREE.PerspectiveCamera(66,innerWidth/innerHeight,.05,100);
+camera.rotation.order='YXZ';
+const hemi=new THREE.HemisphereLight(0xffffff,0x8a7a66,.95); scene.add(hemi);
+const dir=new THREE.DirectionalLight(0xfff2dd,.8); dir.position.set(-6,5,1); scene.add(dir);
+const amb=new THREE.AmbientLight(0xffffff,.25); scene.add(amb);
+
+const matCache={};
+const mat=c=>matCache[c]||(matCache[c]=new THREE.MeshStandardMaterial({color:c,roughness:.85}));
+function box(w,h,d,c,x,y,z,parent=scene){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);parent.add(m);return m;}
+function canvasTex(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return {c,g:c.getContext('2d'),t};}
+
+// 課室
+box(12,.1,14,0xb08d63,0,-.05,0);
+box(12,.1,14,0xf4f4f0,0,3.45,0);
+box(12,3.4,.1,0xeee6d2,0,1.7,-7);
+box(12,3.4,.1,0xeee6d2,0,1.7,7);
+box(.1,3.4,14,0xe8e0cc,-6,1.7,0);
+box(.1,3.4,14,0xe8e0cc,6,1.7,0);
+box(12,.25,.02,0x9fb7c9,0,.12,-6.94);
+
+// 窗戶
+{ const {c,g,t}=canvasTex(1024,273);
+  const gr=g.createLinearGradient(0,0,0,273); gr.addColorStop(0,'#74c3f0'); gr.addColorStop(1,'#d8f0ff'); g.fillStyle=gr; g.fillRect(0,0,1024,273);
+  g.fillStyle='#fff'; [[150,55],[480,38],[800,75]].forEach(([x,y])=>{for(let i=0;i<4;i++){g.beginPath();g.arc(x+i*28,y+(i%2)*8,24,0,7);g.fill();}});
+  g.fillStyle='#9aa7b3'; [[0,160,120,113],[130,135,90,138],[700,145,140,128],[860,115,164,158]].forEach(r=>g.fillRect(...r));
+  g.fillStyle='#3f8f4a'; for(let i=0;i<18;i++){g.beginPath();g.arc(220+i*28,250-Math.random()*40,44,0,7);g.fill();}
+  const w=new THREE.Mesh(new THREE.PlaneGeometry(6,1.6),new THREE.MeshBasicMaterial({map:t}));
+  w.position.set(-5.94,1.9,-1.5); w.rotation.y=Math.PI/2; scene.add(w);
+  box(.08,.08,6.2,0xffffff,-5.92,2.72,-1.5); box(.08,.08,6.2,0xffffff,-5.92,1.08,-1.5);
+  for(let i=0;i<4;i++) box(.08,1.7,.08,0xffffff,-5.92,1.9,-4.5+i*2);
+}
+// 黑板
+box(5.3,1.8,.08,0x6b4f2a,0,1.95,-6.93);
+box(5,.06,.12,0x6b4f2a,0,1.02,-6.85);
+const BOARD=canvasTex(1600,512);
+const board=new THREE.Mesh(new THREE.PlaneGeometry(5,1.6),new THREE.MeshBasicMaterial({map:BOARD.t}));
+board.position.set(0,1.95,-6.88); scene.add(board);
+let boardLines=[];
+function drawBoard(lines,eraseFrac=0){
+  boardLines=lines; const g=BOARD.g;
+  g.fillStyle='#25493b'; g.fillRect(0,0,1600,512);
+  g.fillStyle='#ffffff10'; for(let i=0;i<12;i++){g.beginPath();g.ellipse(Math.random()*1600,Math.random()*512,160,40,0,0,7);g.fill();}
+  g.fillStyle='#f4f4ea'; g.textAlign='center'; g.textBaseline='middle';
+  const n=lines.length;
+  lines.forEach((l,i)=>{ g.font=`bold ${n>2?84:104}px "Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif`; g.fillText(l,800,(512/(n+1))*(i+1)); });
+  if(eraseFrac>0){ g.fillStyle='#2c5446'; g.fillRect(0,0,1600*eraseFrac,512); g.fillStyle='#ffffff22'; for(let i=0;i<8;i++) g.fillRect(Math.random()*1600*eraseFrac,Math.random()*512,140,24); }
+  BOARD.t.needsUpdate=true;
+}
+drawBoard(['第三節　科學課']);
+// 時鐘
+const CLK=canvasTex(256,256);
+const clockMesh=new THREE.Mesh(new THREE.CircleGeometry(.35,40),new THREE.MeshBasicMaterial({map:CLK.t}));
+clockMesh.position.set(5.94,2.6,-1.5); clockMesh.rotation.y=-Math.PI/2; scene.add(clockMesh);
+function drawClock(sec){
+  const g=CLK.g; g.fillStyle='#fff'; g.beginPath(); g.arc(128,128,124,0,7); g.fill();
+  g.lineWidth=10; g.strokeStyle='#333'; g.stroke();
+  for(let i=0;i<12;i++){const a=i/12*Math.PI*2; g.fillStyle='#333'; g.fillRect(128+Math.sin(a)*100-4,128-Math.cos(a)*100-4,8,8);}
+  const hand=(a,len,w,col)=>{g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(128,128);g.lineTo(128+Math.sin(a)*len,128-Math.cos(a)*len);g.stroke();};
+  hand(((sec/3600)%12)/12*Math.PI*2,55,9,'#222'); hand(((sec/60)%60)/60*Math.PI*2,85,6,'#222'); hand((sec%60)/60*Math.PI*2,95,2,'#d32f2f');
+  CLK.t.needsUpdate=true;
+}
+// 門
+box(.06,2.2,1.1,0x8a5a2b,5.95,1.1,-5.5);
+// 光管
+const lightMat=new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xffffff,emissiveIntensity:1});
+[-3,0,3].forEach(x=>[-4,-.5,3].forEach(z=>{const m=new THREE.Mesh(new THREE.BoxGeometry(1.2,.04,.35),lightMat);m.position.set(x,3.38,z);scene.add(m);}));
+// 講台
+box(1.8,.85,.7,0x7a5230,3.4,.43,-5.4);
+
+// 書桌和同學
+const COLS=[-3.6,-1.2,1.2,3.6], ROWS=[-3.6,-1.6,.4,2.4,4.4], PC=1, PR=1;
+const students=[];
+const SKIN=[0xf1c27d,0xe0ac69,0xffdbac], HAIR=[0x1b1b1b,0x2b1d14,0x3a2a1a];
+function makeDesk(x,z){
+  box(.9,.05,.6,0xc49a6c,x,.75,z);
+  [[-.4,-.25],[.4,-.25],[-.4,.25],[.4,.25]].forEach(([a,b])=>box(.04,.75,.04,0x555555,x+a,.37,z+b));
+  box(.45,.04,.45,0x3b6ea5,x,.45,z+.5); box(.45,.45,.04,0x3b6ea5,x,.7,z+.74);
+}
+function makeStudent(x,z){
+  box(.42,.5,.26,pick([0xffffff,0xf0f4ff,0xe8f2fb]),x,.98,z);
+  box(.44,.12,.28,0x2c3e70,x,.68,z);
+  const h=new THREE.Group(); h.position.set(x,1.42,z); scene.add(h);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.16,18,14),mat(pick(SKIN))); h.add(head);
+  const hc=pick(HAIR);
+  const hair=new THREE.Mesh(new THREE.SphereGeometry(.172,18,12,0,Math.PI*2,0,Math.PI*.5),mat(hc)); hair.position.y=.01; h.add(hair);
+  const back=new THREE.Mesh(new THREE.SphereGeometry(.165,14,10),mat(hc)); back.position.set(0,-.01,.03); back.scale.set(1,.85,.9); h.add(back);
+  [-.055,.055].forEach(ex=>{const e=new THREE.Mesh(new THREE.SphereGeometry(.022,8,8),mat(0x111111)); e.position.set(ex,.02,-.15); h.add(e);});
+  h.userData.target=0; students.push(h);
+}
+COLS.forEach((x,ci)=>ROWS.forEach((z,ri)=>{ makeDesk(x,z); if(ci===PC&&ri===PR) return; makeStudent(x,z+.55); }));
+{ const p=new THREE.Mesh(new THREE.PlaneGeometry(.42,.3),new THREE.MeshStandardMaterial({color:0xffffff})); p.rotation.x=-Math.PI/2; p.position.set(COLS[PC],.781,ROWS[PR]+.05); scene.add(p);
+  box(.15,.012,.012,0xf4c430,COLS[PC]+.28,.79,ROWS[PR]+.05); }
+
+// 老師
+const teacher=new THREE.Group(); teacher.position.set(0,0,-5.9); scene.add(teacher);
+box(.36,.85,.22,0x2d3436,0,.43,0,teacher);
+box(.52,.68,.3,0x6c5ce7,0,1.2,0,teacher);
+{ const h=new THREE.Mesh(new THREE.SphereGeometry(.17,20,16),mat(0xf1c27d)); h.position.y=1.72; teacher.add(h);
+  const hair=new THREE.Mesh(new THREE.SphereGeometry(.18,18,12,0,Math.PI*2,0,Math.PI*.5),mat(0x2b1d14)); hair.position.y=1.73; teacher.add(hair);
+  box(.24,.035,.02,0x222222,0,1.74,.165,teacher);
+  [-.06,.06].forEach(ex=>{const e=new THREE.Mesh(new THREE.SphereGeometry(.022,8,8),mat(0x111111)); e.position.set(ex,1.74,.155); teacher.add(e);}); }
+const arm=s=>{const g=new THREE.Group(); g.position.set(.33*s,1.5,0); teacher.add(g); box(.12,.6,.12,0x6c5ce7,0,-.3,0,g); return g;};
+const lArm=arm(-1), rArm=arm(1);
+
+// 雀鳥
+const bird=new THREE.Group(); bird.visible=false; scene.add(bird);
+{ const b=new THREE.Mesh(new THREE.SphereGeometry(.07,10,8),mat(0x5d4037)); b.scale.set(1,.8,1.6); bird.add(b);
+  const tail=new THREE.Mesh(new THREE.ConeGeometry(.04,.16,6),mat(0x4e342e)); tail.rotation.x=-Math.PI/2; tail.position.z=-.14; bird.add(tail); }
+const wings=[-1,1].map(s=>{const g=new THREE.Group(); bird.add(g); box(.2,.01,.09,0x6d4c41,.1*s,0,0,g); return g;});
+const birdS={active:false,t:0};
+
+// 鏡頭
+const camBase=new THREE.Vector3(COLS[PC],1.22,ROWS[PR]+.55);
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+function angTo(p){const dx=p.x-camBase.x,dz=p.z-camBase.z,dy=p.y-camBase.y;return {yaw:Math.atan2(-dx,-dz),pitch:Math.atan2(dy,Math.hypot(dx,dz))};}
+const FWD=angTo(V(0,1.95,-6.88)); FWD.pitch-=.1;
+let yaw=FWD.yaw, pitch=FWD.pitch;
+const POS={window:V(-5.85,1.9,-2.5), neighbor:V(COLS[0],1.0,ROWS[PR]+.55), clock:clockMesh.position.clone(), door:V(5.9,1.4,-5.5), light:V(-1.2,3.3,-2.8), whisper:V(1.2,1.3,ROWS[PR]+1.5)};
+
+// 操控
+let dragging=false,lx=0,ly=0;
+renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;lx=e.clientX;ly=e.clientY;});
+addEventListener('pointerup',()=>dragging=false);
+addEventListener('pointermove',e=>{ if(!dragging) return; yaw-=(e.clientX-lx)*.004; pitch-=(e.clientY-ly)*.003; lx=e.clientX; ly=e.clientY; clampView(); });
+function clampView(){ yaw=clamp(yaw,-1.65,1.65); pitch=clamp(pitch,-.75,.55); }
+addEventListener('keydown',e=>{
+  if(['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)) return;
+  if(e.code==='Space'){ e.preventDefault(); if(!e.repeat) fidgetTap(); }
+  if(e.code==='ArrowLeft') yaw+=.08; if(e.code==='ArrowRight') yaw-=.08;
+  if(e.code==='ArrowUp') pitch+=.06; if(e.code==='ArrowDown') pitch-=.06; clampView();
+});
+addEventListener('keyup',e=>{ if(e.code==='Space'&&!['INPUT','TEXTAREA'].includes(e.target.tagName)) e.preventDefault(); });
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+
+/* ================= ADHD 機制 ================= */
+const isADHD=()=>S.mode==='adhd';
+function drift(p,t=2.2,str=2.2){ if(!isADHD()) return; const a=angTo(p); S.drift={yaw:clamp(a.yaw,-1.65,1.65),pitch:clamp(a.pitch,-.75,.55),t,str}; }
+function thought(text,cls=''){
+  if(!S.running||!isADHD()) return;
+  const el=document.createElement('div'); el.className='thought '+cls; el.textContent='💭 '+text;
+  el.style.left=(6+Math.random()*58)+'%'; el.style.top=(20+Math.random()*55)+'%';
+  el.onclick=()=>{el.classList.add('pop');setTimeout(()=>el.remove(),200);};
+  thoughtsEl.appendChild(el); S.focus-=.05; setTimeout(()=>el.remove(),5600);
+}
+const DIST={
+  bird(){ birdS.active=true; birdS.t=0; bird.visible=true; for(let i=0;i<6;i++) later(sfx.chirp,200+i*450);
+    drift(POS.window,2.6,2.6); if(Math.random()<.7) later(()=>thought(pick(['那是甚麼鳥？尾巴好長……','鳥會不會也要上學？','牠要飛去哪裡？'])),900); },
+  pen(){ for(let i=0;i<14;i++) later(()=>sfx.tap(),i*220); drift(POS.neighbor,1.8,2); later(()=>thought('嗒、嗒、嗒……他可以停下來嗎？'),800); },
+  thought(){ thought(pick(THOUGHTS)); },
+  flicker(){ S.flickerT=3.5; sfx.hum(3.5); drift(POS.light,1.5,1.6); later(()=>thought('光管在閃……嗡嗡聲好吵'),500); },
+  clock(){ for(let i=0;i<10;i++) later(sfx.tick,i*500); drift(POS.clock,2.2,2.2); later(()=>thought('還有多久才下課？'),700); },
+  door(){ for(let i=0;i<6;i++) later(sfx.step,i*350); later(sfx.door,2200); drift(POS.door,2,2); later(()=>thought('走廊上是誰？'),600); },
+  itch(){ thought(pick(['襪子好癢……','椅子好硬，坐得好不舒服','腳好想動一動'])); S.fidget=Math.min(95,S.fidget+25); },
+  whisper(){ sfx.whisper(); drift(POS.whisper,1.6,1.8); later(()=>thought('他們在說我嗎？'),600); }
+};
+function randomDistraction(){
+  const keys=isADHD()?Object.keys(DIST):['bird','pen'];
+  DIST[pick(keys)](); S.distractions++; if(isADHD()) S.focus-=.1;
+}
+function fidgetTap(){
+  if(!S.running||S.paused) return;
+  sfx.tap(isADHD()?.35:.1);
+  if(!isADHD()) return;
+  S.fidget=Math.max(0,S.fidget-28); S.tapCount++;
+  if(S.tapCount%4===0) scold('tap');
+  else if(Math.random()<.35){ const s=pick(students); s.userData.target=angTo2(s); setTimeout(()=>s.userData.target=0,1200); }
+}
+function angTo2(h){ const dx=camBase.x-h.position.x,dz=camBase.z-h.position.z; return clamp(Math.atan2(-dx,-dz),-2,2); }
+function turnHeads(on){ students.forEach(h=>{ h.userData.target = on&&Math.random()<.75 ? angTo2(h) : 0; }); }
+
+function scold(type,force=false){
+  if(!S.running) return;
+  if(S.scolding){ if(force) setTimeout(()=>scold(type,true),2900); return; }
+  if(!force&&S.scoldCD>0) return;
+  S.scoldCD=8; S.scolding=true; S.blocked=true;
+  const line=pick(SCOLD[type]); S.scolds.push(line);
+  $('scoldCount').textContent=`😣 被責罵：${S.scolds.length}`;
+  scoldEl.innerHTML=`<small>陳老師（大聲）：</small><br>「${line}」`;
+  scoldEl.style.display='block'; scoldEl.style.animation='none'; void scoldEl.offsetWidth; scoldEl.style.animation='';
+  $('redflash').style.opacity=1; S.shakeT=.45; sfx.slam(); speak(line,true); turnHeads(true);
+  setTimeout(()=>{ if(Math.random()<.75) sfx.giggle(); },700);
+  setTimeout(()=>{ scoldEl.style.display='none'; $('redflash').style.opacity=0; S.blocked=false; S.scolding=false; turnHeads(false); },2700);
+  if(isADHD()){ S.focus-=.15; setTimeout(()=>thought(pick(SHAME),'shame'),2900); }
+}
+
+function say(text,hideMs){ subtitle.innerHTML=`<b>陳老師：</b>${text}`; subtitle.style.display='block'; speak(text); if(hideMs) later(()=>subtitle.style.display='none',hideMs); }
+function startTimer(sec,onTimeout){ S.timeLeft=sec; S.timerOn=true; S.onTimeout=onTimeout; }
+function showPanel(html){ panel.classList.remove('hidden'); panel.innerHTML=html; }
+function card(title,html,btn,cb){
+  const c=$('card'); c.innerHTML=`<div class="inner"><h2>${title}</h2>${html}<button class="btn big">${btn}</button></div>`;
+  c.style.display='flex'; S.paused=true;
+  c.querySelector('button').onclick=()=>{ c.style.display='none'; S.paused=false; cb(); };
+}
+function finish(name,status,detail,scoldType){
+  S.timerOn=false; S.onTick=null; S.urgeOn=false; clearLater();
+  S.results.push({name,status,detail});
+  const good=status==='完成'||status==='成功忍住';
+  showPanel(`<h3>${good?'✅':'⚠️'} ${name}：${status}</h3><p>${detail}</p><p class="muted">準備下一部分……</p>`);
+  good?sfx.ok():sfx.bad();
+  if(scoldType) later(()=>scold(scoldType,true),400);
+  later(next,scoldType?5600:3400);
+}
+
+/* ================= 課堂流程 ================= */
+const FLOW=[task1,interlude,task2,task3];
+function next(){ S.step++; thoughtsEl.innerHTML=''; if(S.step>=FLOW.length) return endClass(); FLOW[S.step](); }
+
+// 任務一：聆聽指示
+function task1(){
+  $('taskName').textContent='任務一／三：聆聽實驗指示';
+  card('任務一：聆聽實驗指示',`<p>陳老師準備講解今天的實驗。<b>指示只會說一次</b>，之後會有小測。</p><p>請保持視線望向前方。</p>`,'開始上課',()=>{
+    drawBoard(['今日課題：密度','Density']);
+    showPanel(`<h3>🎧 請專心聆聽老師的指示……</h3><p class="muted">（指示只會說一次）</p>`);
+    const L=['好，同學們，今天我們來做「密度」實驗。','每組請準備：電子磅、量筒，還有一塊黏土。','這次不用酒精燈，也不用溫度計。',
+      '實驗記錄寫在作業簿第 24 頁。','量筒先裝 50 毫升水，讀數時視線要和水面平齊。','好，我們先做個小測，看看大家有沒有聽清楚。'];
+    let t=600;
+    L.forEach((l,i)=>{ later(()=>{ say(l);
+      if(isADHD()){ if(i===1) DIST.bird(); if(i===3){ DIST.thought(); later(DIST.pen,700);} if(i===4) DIST.clock(); }
+    },t); t+=4900; });
+    later(()=>{ subtitle.style.display='none'; quiz1(); },t);
+  });
+}
+function quiz1(){
+  const EQ=shuffle(['電子磅','量筒','黏土','酒精燈','溫度計','燒杯','試管','放大鏡']);
+  const radios=(n,o)=>`<div class="opts">${o.map(v=>`<label><input type="radio" name="${n}" value="${v}"> ${v}</label>`).join('')}</div>`;
+  showPanel(`<h3>📝 小測：剛才老師說了甚麼？</h3>
+    <div class="q"><b>1. 每組要準備哪三樣器材？（選三項）</b><div class="opts">${EQ.map(e=>`<label><input type="checkbox" value="${e}"> ${e}</label>`).join('')}</div></div>
+    <div class="q"><b>2. 實驗記錄要寫在作業簿第幾頁？</b>${radios('page',['14','24','42','34'])}</div>
+    <div class="q"><b>3. 量筒要先裝多少水？</b>${radios('water',['30 毫升','50 毫升','100 毫升','150 毫升'])}</div>
+    <button class="btn" id="sub1">提交</button>`);
+  const grade=()=>{
+    const eq=[...panel.querySelectorAll('input[type=checkbox]:checked')].map(i=>i.value).sort().join();
+    let n=0; if(eq===['電子磅','量筒','黏土'].sort().join()) n++;
+    if(panel.querySelector('input[name=page]:checked')?.value==='24') n++;
+    if(panel.querySelector('input[name=water]:checked')?.value==='50 毫升') n++;
+    return n;
+  };
+  const ans='正確答案：電子磅、量筒、黏土；第 24 頁；50 毫升。';
+  $('sub1').onclick=()=>{ const n=grade(); finish('聆聽實驗指示',n===3?'完成':n>0?'部分完成':'未完成',`答對 ${n}／3 題。${ans}`,n===3?null:'wrong'); };
+  startTimer(40,()=>{ const n=grade(); finish('聆聽實驗指示','未完成',`時間到！只答對 ${n}／3 題。${ans}`,'late'); });
+}
+
+// 插曲：衝動控制
+function interlude(){
+  $('taskName').textContent='插曲：老師提問';
+  card('插曲：老師提問',`<p>老師會提出一個問題。你<b>知道答案</b>，而且很想馬上說出來！</p><p>規則：要先舉手，等老師點名。請<b>不斷點擊「忍住」</b>，不要讓衝動量表爆滿（大約 6 秒）。</p>`,'準備好了',()=>{
+    drawBoard(['問題：','冰為甚麼會浮在水上？']);
+    say('誰知道冰為甚麼會浮在水上？想回答的先舉手，等我點名。');
+    showPanel(`<h3>✋ 我知道！我知道！</h3><p>「因為冰的密度比水小！」這句話已經到了嘴邊……</p>
+      <p>衝動 <span class="bar" style="width:70%;height:18px"><i id="urge" style="background:#e53935;width:0"></i></span></p>
+      <button class="btn big" id="holdBtn">😶 忍住！</button>`);
+    S.urge=0; S.urgeTime=0; S.urgeOn=true;
+    $('holdBtn').onclick=()=>{ S.urge=Math.max(0,S.urge-14); };
+  });
+}
+function urgeEnd(ok){
+  S.urgeOn=false;
+  if(ok){ say('好，小美你來說。……對，因為冰的密度比水小，答得好！',4000);
+    if(isADHD()) later(()=>thought('那明明是我知道的答案……'),1500);
+    later(()=>finish('老師提問','成功忍住','你用了很大的力氣才忍住，但是沒有人知道你付出了多少努力。'),2500);
+  } else {
+    showPanel(`<h3>💥 你忍不住大聲說：「因為冰的密度比水小！」</h3><p>答案是對的……</p>`);
+    later(()=>finish('老師提問','忍不住脫口而出','答案正確，卻因為沒有舉手而被罵。','blurt'),1200);
+  }
+}
+
+// 任務二：抄寫黑板
+function task2(){
+  $('taskName').textContent='任務二／三：抄寫黑板筆記';
+  const T=['密度','＝','質量','÷','體積','，','單位','是','g/cm³'];
+  const pool=shuffle([...T,'×','重量','容量','kg/m','＋']);
+  card('任務二：抄寫黑板筆記',`<p>請<b>抬頭看黑板</b>，然後按正確次序點選詞語，把句子抄進筆記。</p><p>⚠️ 老師稍後會擦黑板。</p>`,'開始抄寫',()=>{
+    drawBoard(['密度 ＝ 質量 ÷ 體積，','單位是 g/cm³']);
+    say('把黑板上的重點抄下來，我等一下就擦掉。',4000);
+    let chosen=[], erased=false, msg='';
+    const render=()=>{
+      showPanel(`<h3>📓 我的筆記</h3><div class="note">${chosen.map(i=>`<span>${pool[i]}</span>`).join('')||'<em class="muted">（還未開始抄）</em>'}</div>
+        <div class="tiles">${pool.map((w,i)=>`<button class="tile" data-i="${i}" ${chosen.includes(i)?'disabled':''}>${w}</button>`).join('')}</div>
+        <button class="btn alt" id="undo">↶ 擦掉一格</button><div class="msg">${msg}</div>`);
+      panel.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{ chosen.push(+b.dataset.i); msg='';
+        if(chosen.length===T.length){
+          if(chosen.map(i=>pool[i]).join()===T.join()) return finish('抄寫黑板筆記','完成','筆記抄寫正確。');
+          msg=erased?'好像抄錯了……可是黑板已經擦掉了。':'嗯……好像有地方抄錯了，看看黑板再改一改。'; sfx.bad();
+        } render(); });
+      $('undo').onclick=()=>{ chosen.pop(); msg=''; render(); };
+    };
+    render();
+    startTimer(45,()=>{ const right=chosen.filter((c,i)=>pool[c]===T[i]).length;
+      finish('抄寫黑板筆記','未完成',`時間到！只抄對了 ${right}／${T.length} 個詞語。`,'late'); });
+    S.onTick=t=>{ if(!erased&&t<=16){ erased=true; say('好，抄好了吧？我要擦黑板了。',3500); S.erase={f:0,dur:6}; } };
+  });
+}
+
+// 任務三：計算練習
+function task3(){
+  $('taskName').textContent='任務三／三：密度計算練習';
+  const Q=[{q:'一塊石頭質量 120 g，體積 40 cm³，密度是多少？',a:3,u:'g/cm³'},
+           {q:'一塊鋁質量 54 g，體積 20 cm³，密度是多少？',a:2.7,u:'g/cm³'},
+           {q:'某金屬密度 8 g/cm³，體積 5 cm³，質量是多少？',a:40,u:'g'}];
+  card('任務三：密度計算練習',`<p>完成工作紙上的三條計算題，然後提交。</p><p>公式：密度 ＝ 質量 ÷ 體積</p>`,'開始作答',()=>{
+    drawBoard(['密度 ＝ 質量 ÷ 體積','課堂練習：工作紙第 1–3 題']);
+    say('現在完成工作紙第一至第三題，限時完成。',4000);
+    showPanel(`<h3>🧪 工作紙：密度計算</h3>${Q.map((q,i)=>`<div class="q calc"><b>${i+1}. ${q.q}</b><br><input id="a${i}" inputmode="decimal" autocomplete="off"> ${q.u}</div>`).join('')}
+      <button class="btn" id="sub3">提交</button>`);
+    const grade=()=>Q.filter((q,i)=>Math.abs(parseFloat($('a'+i).value)-q.a)<.01).length;
+    const ans='正確答案：3 g/cm³、2.7 g/cm³、40 g。';
+    $('sub3').onclick=()=>{ const n=grade(); finish('密度計算練習',n===3?'完成':n>0?'部分完成':'未完成',`答對 ${n}／3 題。${ans}`,n===3?null:'wrong'); };
+    startTimer(70,()=>{ const n=grade(); finish('密度計算練習','未完成',`時間到！答對 ${n}／3 題。${ans}`,'late'); });
+  });
+}
+
+function endClass(){
+  $('taskName').textContent='下課';
+  S.timerOn=false; panel.classList.add('hidden'); thoughtsEl.innerHTML='';
+  const bad=S.scolds.length>=3;
+  say(isADHD()&&bad?'小明，你今天又不專心又頑皮，放學留下來，我要聯絡你的家長。':'好，今天就到這裡。下課！');
+  if(isADHD()&&bad) later(()=>turnHeads(true),500);
+  later(sfx.bell,3800);
+  later(()=>{ subtitle.style.display='none';
+    if(isADHD()){ const m=$('monologue'); m.style.display='flex';
+      m.innerHTML='<div>（小明心想）<br>我真的已經很努力了。<br>可是為甚麼……<br>我努力的時候，沒有人看見；<br>我分心的時候，全世界都看見？</div>'; }
+  },5200);
+  later(()=>{ $('monologue').style.display='none'; showEnd(); }, isADHD()?12500:6500);
+}
+
+/* ================= 結束及反思 ================= */
+const RQ=[
+ '在體驗中，哪一刻你最感到挫敗或無助？當時你的身體和情緒有甚麼反應？',
+ '當老師說你「頑皮」「不用心」「搗蛋」時，你有甚麼感受？這些評語準確地描述了你當時的狀態嗎？',
+ '你嘗試過甚麼方法讓自己重新專注？哪些有效，哪些反而帶來新的麻煩（例如敲筆被罵）？',
+ '比較 ADHD 模式和對照模式：課室環境相同，體驗卻不同。這讓你對「努力」和「能力」有甚麼新的理解？',
+ '如果你是遊戲中的陳老師，你會怎樣調整發指示的方式、課堂安排或回應方法？請舉出最少兩個具體做法。',
+ '回到你的真實課堂：你會怎樣分辨學生行為背後的需要，而不是先替他貼上標籤？'
+];
+function showEnd(){
+  S.running=false; speechSynthesis?.cancel();
+  ['hud','panel','hint'].forEach(i=>$(i).classList.add('hidden')); subtitle.style.display='none';
+  const done=S.results.filter(r=>r.status==='完成'||r.status==='成功忍住').length;
+  $('endInner').innerHTML=`
+    <h1>🔔 下課了</h1><p class="sub">模式：${isADHD()?'ADHD 體驗模式':'對照模式'}</p>
+    <h2>📊 你的課堂紀錄</h2>
+    <div class="stats">
+      <div class="stat">順利完成<b>${done}／${S.results.length}</b></div>
+      <div class="stat">被責罵次數<b>${S.scolds.length}</b></div>
+      <div class="stat">分心事件<b>${S.distractions}</b></div>
+      <div class="stat">視線離開前方<b>${Math.round(S.lookAway)} 秒</b></div>
+    </div>
+    <table class="res" style="margin-top:12px"><tr><th>環節</th><th>結果</th><th>詳情</th></tr>
+      ${S.results.map(r=>`<tr><td>${r.name}</td><td>${r.status}</td><td>${r.detail}</td></tr>`).join('')}</table>
+    <h2>🗣 你今天聽到的評語</h2>
+    ${S.scolds.length?`<ul>${S.scolds.map(s=>`<li>「${s}」</li>`).join('')}</ul><p>這些評語針對的是<b>「品格」</b>（頑皮、不用心），但你剛才經歷的其實是<b>大腦調節注意力和行為的困難</b>。</p>`:'<p>今天沒有被責罵。</p>'}
+    <h2>🪞 反思問題</h2>
+    ${RQ.map((q,i)=>`<div class="rq"><b>${i+1}. ${q}</b><textarea id="rq${i}" placeholder="寫下你的想法……"></textarea></div>`).join('')}
+    <h2>📚 認識 ADHD</h2>
+    <ul>
+      <li>ADHD 是一種<b>神經發展狀況</b>，主要影響<b>執行功能</b>，包括工作記憶、抑制控制、時間管理和情緒調節。這不是品德問題，也不是懶惰。</li>
+      <li>主要分為三類：<b>注意力不足型</b>（常被忽略，女生較多屬這一型）、<b>過動／衝動型</b>及<b>混合型</b>。</li>
+      <li>ADHD 學生常見的困難是「知道該怎樣做，卻在需要的時候做不到」。他們不是不想做。</li>
+      <li>長期被責罵和標籤，可能令學生出現低自尊、焦慮、厭學，以及對拒絕特別敏感。</li>
+    </ul>
+    <h2>🧰 課堂支援策略參考</h2>
+    <ul>
+      <li><b>指示分段，並寫在黑板上保留</b>：不要只講一次；重點留在黑板上，遲一點才擦。</li>
+      <li><b>視覺提示</b>：清單、步驟卡、看得見的計時器（幫助時間感較弱的學生）。</li>
+      <li><b>座位安排</b>：遠離窗戶和門口，靠近老師，旁邊安排專注力較好的同學。</li>
+      <li><b>容許合適的活動</b>：例如安靜的減壓小物、站立工作、讓學生幫忙派工作紙。</li>
+      <li><b>調整任務</b>：把大任務拆成小段、延長時間、先檢查理解。</li>
+      <li><b>私下、具體、正面的提醒</b>：例如「小明，我們現在做第二題」，而不是當眾說「你又發呆」。</li>
+      <li><b>多看見學生的努力</b>：稱讚具體的行為，例如「你剛才忍住等點名，做得很好」。</li>
+      <li><b>家校合作</b>：與家長、輔導人員、特殊教育需要統籌主任及專業人員一起制定支援計劃。</li>
+    </ul>
+    <button class="btn" id="dlBtn">💾 下載我的反思（.txt）</button>
+    <button class="btn alt" id="againC">🔁 以對照模式再玩</button>
+    <button class="btn alt" id="againA">🔁 以 ADHD 模式再玩</button>`;
+  $('endScreen').classList.remove('hidden');
+  $('dlBtn').onclick=()=>{
+    let txt=`ADHD 課堂沉浸式體驗：反思紀錄\n日期：${new Date().toLocaleString('zh-HK')}\n模式：${isADHD()?'ADHD 體驗模式':'對照模式'}\n\n`;
+    txt+=`順利完成：${done}/${S.results.length}｜被責罵：${S.scolds.length} 次｜分心事件：${S.distractions}｜視線離開：${Math.round(S.lookAway)} 秒\n\n`;
+    S.results.forEach(r=>txt+=`・${r.name}：${r.status}（${r.detail}）\n`);
+    txt+=`\n聽到的評語：\n${S.scolds.map(s=>'「'+s+'」').join('\n')||'（沒有）'}\n\n`;
+    RQ.forEach((q,i)=>txt+=`${i+1}. ${q}\n→ ${$('rq'+i).value||'（未作答）'}\n\n`);
+    const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'}));
+    a.download='ADHD課堂體驗_反思.txt'; a.click();
+  };
+  $('againC').onclick=()=>location.href=location.pathname+'?mode=control';
+  $('againA').onclick=()=>location.href=location.pathname+'?mode=adhd';
+}
+
+/* ================= 開始 ================= */
+$('startBtn').onclick=()=>{
+  S.mode=document.querySelector('input[name=mode]:checked').value;
+  S.voice=$('voiceSel').value; S.sound=$('soundChk').checked; S.lowFlicker=$('flickerChk').checked;
+  document.body.classList.toggle('control',!isADHD());
+  if(S.sound) ac().resume();
+  $('startScreen').classList.add('hidden');
+  ['hud','hint'].forEach(i=>$(i).classList.remove('hidden'));
+  S.running=true; S.nextD=isADHD()?7:16;
+  card('你是「小明」',
+    isADHD()?`<p>你是初中二年級學生小明，有 ADHD。現在是第三節科學課。</p><p>昨晚你下定決心：「今天一定要專心，不要再被罵。」</p><p>你很想做好……讓我們看看會發生甚麼事。</p>`
+            :`<p>你是初中二年級學生小明。現在是第三節科學課。</p><p>課室裡的環境和 ADHD 模式完全一樣。請留意你的體驗有甚麼不同。</p>`,
+    '坐下來',()=>next());
+};
+
+/* ================= 主迴圈 ================= */
+const clk=new THREE.Clock(); let elapsed=0, clockAcc=1;
+function update(dt){
+  // 老師
+  if(S.scolding){
+    const dx=camBase.x-teacher.position.x, dz=camBase.z-teacher.position.z;
+    teacher.rotation.y+=(Math.atan2(dx,dz)-teacher.rotation.y)*Math.min(1,dt*6);
+    teacher.position.x+=(camBase.x*.6-teacher.position.x)*dt*1.5;
+    rArm.rotation.x+=(-1.3-rArm.rotation.x)*Math.min(1,dt*8);
+  } else {
+    teacher.position.x+=(Math.sin(elapsed*.18)*2.2-teacher.position.x)*dt*.8;
+    teacher.rotation.y+=(Math.sin(elapsed*.35)*.35-teacher.rotation.y)*dt*2;
+    rArm.rotation.x+=(Math.sin(elapsed*1.3)*.15-rArm.rotation.x)*Math.min(1,dt*4);
+  }
+  lArm.rotation.x=Math.sin(elapsed*1.1)*.1;
+  // 雀鳥
+  if(birdS.active){ birdS.t+=dt; bird.position.set(-5.8,1.9+Math.sin(birdS.t*3)*.3,-4.4+birdS.t*1.6);
+    wings[0].rotation.z=Math.sin(birdS.t*22)*.7; wings[1].rotation.z=-Math.sin(birdS.t*22)*.7;
+    if(bird.position.z>1.4){ birdS.active=false; bird.visible=false; } }
+  // 同學轉頭
+  students.forEach(h=>h.rotation.y+=(h.userData.target-h.rotation.y)*Math.min(1,dt*5));
+  // 光管閃爍
+  if(S.flickerT>0){ S.flickerT-=dt; const amp=S.lowFlicker?.15:.6;
+    const f=Math.random()<.5?1:1-amp*Math.random(); lightMat.emissiveIntensity=f; hemi.intensity=.95*f;
+  } else { lightMat.emissiveIntensity=1; hemi.intensity=.95; }
+  // 擦黑板
+  if(S.erase){ S.erase.f+=dt/S.erase.dur; drawBoard(boardLines,Math.min(1,S.erase.f)); if(S.erase.f>=1){ S.erase=null; drawBoard(['']); } }
+  // 時鐘
+  clockAcc+=dt; if(clockAcc>.5){ clockAcc=0; drawClock(10*3600+35*60+elapsed); }
+  // 視線被拉走
+  if(S.drift.t>0){ S.drift.t-=dt; const k=Math.min(1,S.drift.str*dt); yaw+=(S.drift.yaw-yaw)*k; pitch+=(S.drift.pitch-pitch)*k; }
+  // 鏡頭
+  camera.position.copy(camBase);
+  if(S.shakeT>0){ S.shakeT-=dt; camera.position.x+=(Math.random()-.5)*.04; camera.position.y+=(Math.random()-.5)*.04; }
+  if(isADHD()&&S.running) camera.position.x+=Math.sin(elapsed*7)*.005*(S.fidget/100);
+  camera.rotation.set(pitch,yaw,0);
+
+  const diff=Math.abs(yaw-FWD.yaw)+Math.abs(pitch-FWD.pitch)*.7;
+  const lf=clamp(1-(diff-.32)/.45,0,1); S.lf=lf;
+
+  if(S.running&&!S.paused){
+    S.scoldCD=Math.max(0,S.scoldCD-dt);
+    // 計時
+    if(S.timerOn){ const prev=Math.ceil(S.timeLeft); S.timeLeft-=dt; const now=Math.ceil(S.timeLeft);
+      if(now!==prev&&S.timeLeft<=10&&isADHD()) sfx.heart();
+      S.onTick&&S.onTick(S.timeLeft);
+      if(S.timeLeft<=0){ S.timerOn=false; S.onTimeout&&S.onTimeout(); } }
+    // 衝動
+    if(S.urgeOn){ S.urge+=dt*(isADHD()?30:7); S.urgeTime+=dt; const u=$('urge'); if(u) u.style.width=Math.min(100,S.urge)+'%';
+      if(S.urge>=100) urgeEnd(false); else if(S.urgeTime>=6.5) urgeEnd(true); }
+    // 干擾
+    S.nextD-=dt; if(S.nextD<=0){ randomDistraction(); S.nextD=isADHD()?4+Math.random()*5:15+Math.random()*10; }
+    if(isADHD()){
+      const distracted=S.drift.t>0||thoughtsEl.children.length>0;
+      S.focus+=(distracted?-.05:(lf>.8?.05:0))*dt-.006*dt; S.focus=clamp(S.focus,.15,1);
+      S.fidget+=dt*5; if(S.fidget>=100){ S.fidget=35; sfx.squeak(); S.shakeT=.5; scold('fidget',true); }
+    }
+    // 發呆被罵
+    if(lf<.3){ S.lookAway+=dt; S.lookStreak+=dt; if(S.lookStreak>3.5){ S.lookStreak=0; scold('look'); } } else S.lookStreak=0;
+  }
+  // 介面
+  $('focusBar').style.width=(S.focus*100)+'%'; $('focusBar').style.background=S.focus>.6?'#4cd964':S.focus>.35?'#ffcc00':'#ff3b30';
+  $('fidgetBar').style.width=Math.min(100,S.fidget)+'%';
+  $('vignette').style.opacity=isADHD()&&S.running?((1-S.focus)*.85).toFixed(2):0;
+  panel.style.opacity=(.18+.82*lf).toFixed(2);
+  panel.style.pointerEvents=(lf<.35||S.blocked)?'none':'auto';
+  panel.style.filter=isADHD()?`blur(${((1-S.focus)*2.2).toFixed(2)}px)`:'none';
+  subtitle.style.opacity=isADHD()?(.12+.88*lf*(.35+.65*S.focus)).toFixed(2):1;
+  $('lookHint').style.display=(S.running&&!S.paused&&lf<.3)?'block':'none';
+  const tEl=$('timer');
+  if(!S.timerOn){ tEl.textContent='⏱ —'; tEl.classList.remove('urgent'); }
+  else if(isADHD()&&S.timeLeft>12){ tEl.textContent=['⏳ 時間……應該還夠吧？','⏳ 還有很多時間吧？','⏳ 不太清楚過了多久'][Math.floor(elapsed/3)%3]; tEl.classList.remove('urgent'); }
+  else { tEl.textContent=`⏱ 剩餘 ${fmt(S.timeLeft)}`; tEl.classList.toggle('urgent',S.timeLeft<=10); }
+}
+function loop(){ requestAnimationFrame(loop); const dt=Math.min(clk.getDelta(),.05); elapsed+=dt; update(dt); renderer.render(scene,camera); }
+loop();
+</script>
+</body>
+</html>
