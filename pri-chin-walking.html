@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>步移法大冒險：遊香港公園</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC","Heiti TC",sans-serif;background:#000;color:#333;touch-action:none;-webkit-user-select:none;user-select:none}
+#app canvas{display:block;cursor:grab}
+#app canvas:active{cursor:grabbing}
+.hidden{display:none!important}
+button{font-family:inherit;cursor:pointer}
+.btn1{background:linear-gradient(#ffb43c,#f08a00);color:#fff;border:none;border-radius:12px;padding:12px 26px;font-size:18px;font-weight:bold;box-shadow:0 4px 0 #b86400}
+.btn1:active{transform:translateY(2px);box-shadow:0 2px 0 #b86400}
+.btn1:disabled{background:#bbb;box-shadow:0 4px 0 #888}
+.btn2{background:#eef3ff;color:#2a4c9c;border:2px solid #9bb2ea;border-radius:12px;padding:10px 20px;font-size:16px;font-weight:bold}
+.mini{background:#fff;border:1px solid #ccc;border-radius:8px;padding:2px 8px;font-size:14px}
+/* start */
+#start{position:fixed;inset:0;background:linear-gradient(135deg,#7ec8e3,#a8e6a3);display:flex;align-items:center;justify-content:center;z-index:50;touch-action:auto}
+.start-card{background:#fff;border-radius:22px;padding:26px 32px;max-width:760px;width:94%;box-shadow:0 10px 40px rgba(0,0,0,.25);max-height:94vh;overflow:auto;text-align:center}
+.start-card h1{font-size:30px;color:#2d6a3e;margin:6px 0}
+.start-card .sub{font-size:17px;color:#555;margin-bottom:14px}
+.howto{display:flex;gap:14px;text-align:left;margin:10px 0 16px;flex-wrap:wrap}
+.howto>div{flex:1;min-width:250px;background:#f4faf2;border-radius:14px;padding:12px 16px}
+.howto h3{color:#2d6a3e;margin-bottom:6px}
+.howto li{margin:4px 0 4px 18px;font-size:15px;line-height:1.5}
+.start-card label{display:block;margin:8px 0;font-size:17px}
+.start-card input[type=text],#nameInput{font-size:17px;padding:8px 12px;border:2px solid #9ccf8f;border-radius:10px;width:200px;font-family:inherit}
+.start-card .small{font-size:14px;color:#666}
+.tip{font-size:14px;color:#777;margin-top:10px}
+.bigicon{font-size:50px}
+/* hud */
+#hud{position:fixed;top:12px;left:12px;width:320px;max-width:48vw;background:rgba(255,255,255,.93);border-radius:16px;padding:12px 14px;z-index:10;font-size:15px;box-shadow:0 4px 16px rgba(0,0,0,.2)}
+#hud .t{font-weight:bold;color:#2d6a3e;font-size:16px;display:flex;justify-content:space-between}
+#hudDots{display:flex;gap:4px;margin:8px 0}
+.dot{width:26px;height:26px;border-radius:50%;background:#ddd;color:#777;font-size:13px;display:flex;align-items:center;justify-content:center;font-weight:bold}
+.dot.done{background:#4caf50;color:#fff}
+.dot.cur{background:#ffc400;color:#5a3d00;box-shadow:0 0 0 3px #ffe58a}
+#hudStation{font-weight:bold;font-size:17px;color:#b35c00}
+#hudGoal{margin-top:4px;line-height:1.5}
+#hudTasks{list-style:none;margin-top:6px}
+#hudTasks li{margin:5px 0;line-height:1.4;padding:5px 8px;background:#fff8e1;border-radius:8px}
+#hudTasks li.done{background:#e6f6e6;color:#2e7d32;text-decoration:line-through}
+#hudDist{font-size:13px;color:#888;margin-top:4px}
+#topbtns{position:fixed;top:12px;right:12px;display:flex;gap:8px;z-index:12;flex-wrap:wrap;justify-content:flex-end}
+.tbtn{background:rgba(255,255,255,.93);border:none;border-radius:12px;padding:9px 13px;font-size:16px;font-weight:bold;color:#2d6a3e;box-shadow:0 3px 10px rgba(0,0,0,.2)}
+/* panel */
+#panel{position:fixed;top:0;right:0;width:430px;max-width:92vw;height:100%;background:#fffdf5;z-index:20;transform:translateX(105%);transition:transform .3s;padding:14px 18px 20px;overflow:auto;box-shadow:-4px 0 20px rgba(0,0,0,.25);touch-action:pan-y;-webkit-user-select:text;user-select:text}
+#panel.open{transform:none}
+.tabs{display:flex;gap:6px;margin-bottom:12px;position:sticky;top:-14px;background:#fffdf5;padding:6px 0}
+.tabs button{flex:1;padding:8px;border-radius:10px;border:2px solid #e0d6b8;background:#fff;font-size:16px;font-weight:bold;color:#7a6a3a}
+.tabs button.on{background:#f5a623;color:#fff;border-color:#f5a623}
+.tabs #closePanel{flex:0 0 44px}
+.ptitle{text-align:center;font-size:22px;margin:8px 0 12px;color:#5a4a1a}
+.para{line-height:2.1;font-size:17px;padding:8px 10px 8px 12px;border-radius:10px;margin-bottom:10px;border-left:5px solid transparent;position:relative}
+.para .pn{font-size:12px;color:#aaa;display:flex;justify-content:space-between;align-items:center}
+.para.current{background:#fff1bf;border-left-color:#f5a623}
+.m-seq{background:#ffd0d0;color:#b71c1c;font-weight:bold;border-radius:4px;padding:0 2px}
+.m-place{background:#cfe5ff;color:#0d47a1;font-weight:bold;border-radius:4px;padding:0 2px}
+.m-scene{border-bottom:3px wavy #9c27b0;color:#5b1a73}
+.m-feel{background:#d4f3cc;color:#1b5e20;font-weight:bold;border-radius:4px;padding:0 2px}
+.legend{display:flex;gap:8px;flex-wrap:wrap;font-size:14px;margin:6px 0}
+.legend span{padding:2px 6px}
+.legend.small{font-size:12px;margin-top:4px}
+table.note{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}
+table.note th{background:#f5a623;color:#fff;padding:6px}
+table.note td{border:1px solid #e6dcc0;padding:6px;background:#fff;line-height:1.5}
+/* modal */
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:30;touch-action:auto}
+#modalCard{background:#fff;border-radius:20px;width:min(760px,95vw);max-height:92vh;overflow:auto;padding:22px 28px;box-shadow:0 10px 40px rgba(0,0,0,.35);-webkit-user-select:text;user-select:text;touch-action:pan-y}
+#modalCard h2{color:#2d6a3e;margin:6px 0 10px;font-size:25px}
+.tag{display:inline-block;background:#ffe9b0;color:#8a5a00;border-radius:20px;padding:3px 12px;font-size:14px;font-weight:bold}
+.narr{font-size:18px;line-height:1.8;background:#eef8ff;border-radius:12px;padding:10px 14px;margin:8px 0}
+.quote{background:#fffbea;border:2px dashed #f1d27a;border-radius:12px;padding:10px 14px;margin:10px 0}
+.qh{font-weight:bold;color:#8a6a00;display:flex;justify-content:space-between;align-items:center}
+.para-in{font-size:17px;line-height:2;margin-top:4px}
+.info{background:#f2fbef;border-left:6px solid #4caf50;border-radius:10px;padding:10px 14px;margin:10px 0;font-size:16px;line-height:1.8}
+.info h3{color:#2e7d32;margin-bottom:4px}
+.info ul{margin-left:22px}
+.three{display:flex;flex-direction:column;gap:4px;margin:6px 0}
+.c-seq{background:#ffd0d0;color:#b71c1c;font-weight:bold;padding:1px 5px;border-radius:5px}
+.c-place{background:#cfe5ff;color:#0d47a1;font-weight:bold;padding:1px 5px;border-radius:5px}
+.c-scene{background:#f0dcf7;color:#5b1a73;font-weight:bold;padding:1px 5px;border-radius:5px}
+.c-feel{background:#d4f3cc;color:#1b5e20;font-weight:bold;padding:1px 5px;border-radius:5px}
+.nav{display:flex;justify-content:flex-end;gap:10px;margin-top:14px;flex-wrap:wrap}
+details.ref{background:#fffbea;border-radius:10px;padding:8px 12px;margin:10px 0;border:1px solid #f1d27a}
+details.ref summary{font-weight:bold;color:#8a6a00;cursor:pointer}
+.q{font-size:20px;font-weight:bold;margin:12px 0 6px;line-height:1.6}
+.opt{display:block;width:100%;text-align:left;padding:12px 14px;margin:8px 0;border:2px solid #d5dcf0;border-radius:12px;background:#f7f9ff;font-size:17px;line-height:1.5;color:#333}
+.opt:hover{border-color:#8aa4e8}
+.opt.correct{background:#d8f7d8;border-color:#36b336}
+.opt.wrong{background:#ffe1e1;border-color:#e55;color:#999}
+.fb{margin-top:8px;font-size:16px;line-height:1.7}
+.fb .good{color:#2e7d32;font-weight:bold;font-size:18px}
+.fb .bad{color:#c62828;font-weight:bold}
+.fb .exp{background:#f3f7ff;border-radius:10px;padding:8px 12px;margin-top:4px}
+.center{text-align:center}
+.center table{text-align:left}
+.learned{background:#eef8ff;border-radius:10px;padding:10px;margin:10px 0;line-height:1.7}
+.chip{display:inline-block;margin:5px;padding:10px 14px;border-radius:12px;border:2px solid #9bb2ea;background:#eef3ff;font-size:17px;font-weight:bold;color:#2a4c9c}
+.chip.on{background:#2a4c9c;color:#fff}
+.chip.ok{background:#36b336;border-color:#36b336;color:#fff}
+.chip.no{background:#e55;border-color:#e55;color:#fff}
+.seqAns{min-height:64px;border:3px dashed #9bb2ea;border-radius:14px;padding:6px;margin:10px 0;background:#fafcff}
+.seqPool{min-height:56px;padding:6px}
+.slot{display:inline-block;color:#aaa;padding:12px}
+table.fill{width:100%;border-collapse:collapse;margin:10px 0;font-size:15px}
+table.fill th{background:#4caf50;color:#fff;padding:8px}
+table.fill td{border:1px solid #cfe3c8;padding:6px;line-height:1.5}
+table.fill select{font-size:15px;padding:5px;border-radius:8px;border:2px solid #aaa;font-family:inherit;max-width:100%}
+table.fill select.ok{border-color:#36b336;background:#e6f8e6}
+table.fill select.no{border-color:#e55;background:#ffecec}
+textarea{width:100%;min-height:160px;font-size:17px;line-height:1.8;padding:10px;border-radius:12px;border:2px solid #9ccf8f;font-family:inherit}
+.cert{border:8px double #e0a800;border-radius:18px;padding:20px;background:linear-gradient(#fffdf0,#fff5d0);text-align:center}
+.cert h1{color:#b37a00;font-size:30px}
+.cert .nm{font-size:26px;font-weight:bold;color:#2d6a3e;margin:8px 0}
+.flow{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:12px 0;align-items:center}
+.flow .fbx{background:#fff;border:2px solid #f1c24d;border-radius:10px;padding:6px 10px;font-size:14px;line-height:1.5}
+.flow .ar{color:#e08a00;font-weight:bold}
+/* misc */
+#toast{position:fixed;top:16px;left:50%;transform:translate(-50%,-150%);background:rgba(40,40,40,.92);color:#fff;padding:12px 22px;border-radius:14px;font-size:17px;z-index:40;transition:transform .35s;text-align:center;max-width:80vw;line-height:1.6;pointer-events:none}
+#toast.show{transform:translate(-50%,0)}
+#caption{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);background:rgba(255,253,240,.97);border:3px solid #f1c24d;color:#4a3a00;padding:12px 20px;border-radius:16px;font-size:19px;z-index:15;max-width:min(680px,70vw);line-height:1.7;box-shadow:0 4px 16px rgba(0,0,0,.25);opacity:0;transition:opacity .3s;pointer-events:none;text-align:center}
+#caption.show{opacity:1}
+#progress{position:fixed;bottom:110px;left:50%;transform:translateX(-50%);width:320px;max-width:70vw;background:rgba(255,255,255,.95);border-radius:14px;padding:10px 14px;z-index:14;text-align:center;font-weight:bold;color:#2d6a3e;box-shadow:0 4px 16px rgba(0,0,0,.2)}
+#progress .bar{height:12px;background:#e0e0e0;border-radius:6px;margin-top:6px;overflow:hidden}
+#progress .fill{height:100%;background:linear-gradient(90deg,#4caf50,#8bc34a);width:0}
+#minimap{position:fixed;bottom:12px;right:12px;width:180px;height:180px;border-radius:16px;z-index:10;box-shadow:0 4px 16px rgba(0,0,0,.3);background:rgba(255,255,255,.85)}
+#joy{position:fixed;left:24px;bottom:24px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.35);border:3px solid rgba(255,255,255,.7);z-index:13;touch-action:none}
+#knob{position:absolute;left:40px;top:40px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.9);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+#crosshair{position:fixed;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:rgba(255,255,255,.8);box-shadow:0 0 3px #000;z-index:5;pointer-events:none}
+@media (max-width:700px){#hud{font-size:13px;padding:8px 10px}#hudStation{font-size:15px}.dot{width:22px;height:22px}#minimap{width:130px;height:130px}.tbtn{padding:7px 9px;font-size:14px}#modalCard{padding:16px}}
+@media print{body>*:not(#modal){display:none!important}#modal{position:static;background:#fff}#modalCard{box-shadow:none;max-height:none}.nav{display:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="crosshair" class="hidden"></div>
+
+<!-- 開始畫面 -->
+<div id="start">
+  <div class="start-card">
+    <div class="bigicon">🌳🌉💦</div>
+    <h1>步移法大冒險：遊香港公園</h1>
+    <p class="sub">跟着課文作者的腳步，親身走一趟香港公園，學習「步移法」（移步換景）！</p>
+    <div class="howto">
+      <div><h3>🎮 操作方法</h3><ul>
+        <li>電腦：<b>W A S D</b> 或 <b>方向鍵</b> 移動，按住 <b>Shift</b> 跑步</li>
+        <li>按住滑鼠<b>拖曳</b>畫面，轉換視角</li>
+        <li><b>點擊</b>景物，進行觀察</li>
+        <li>平板：左下角<b>搖桿</b>移動，手指<b>拖曳</b>畫面轉視角，<b>輕觸</b>景物</li></ul></div>
+      <div><h3>🗺️ 遊戲玩法</h3><ul>
+        <li>跟着<b style="color:#d49b00">黃色光柱</b>，按課文次序遊覽 7 個地點</li>
+        <li>完成每個地點的<b>觀察任務</b>和<b>小測驗</b></li>
+        <li>右上角「📖 課文」可隨時參考課文</li>
+        <li>最後到<b>出口</b>完成總結挑戰，獲得證書！</li></ul></div>
+    </div>
+    <label>你的名字：<input id="nameInput" type="text" placeholder="例如：陳小明" maxlength="12"></label>
+    <label class="small"><input type="checkbox" id="teacherMode"> 老師示範模式（數字鍵 1–7 瞬間移動到各站；N 鍵跳過本站）</label>
+    <button id="startBtn" class="btn1" disabled style="font-size:22px;margin-top:8px">載入中……</button>
+    <p class="tip">🎧 建議開啟聲音，感受瀑布的流水聲和清風！</p>
+  </div>
+</div>
+
+<!-- HUD -->
+<div id="hud" class="hidden">
+  <div class="t"><span>🧭 步移法大冒險</span><span id="hudStars">⭐ 0</span></div>
+  <div id="hudDots"></div>
+  <div id="hudStation"></div>
+  <div id="hudGoal"></div>
+  <ul id="hudTasks"></ul>
+  <div id="hudDist"></div>
+</div>
+<div id="topbtns" class="hidden">
+  <button class="tbtn" id="btnText">📖 課文</button>
+  <button class="tbtn" id="btnNote">📒 筆記</button>
+  <button class="tbtn" id="btnSound">🔊</button>
+  <button class="tbtn" id="btnHelp">❓</button>
+</div>
+<canvas id="minimap" width="200" height="200" class="hidden"></canvas>
+<div id="joy" class="hidden"><div id="knob"></div></div>
+<div id="progress" class="hidden"><div id="progLabel"></div><div class="bar"><div class="fill" id="progFill"></div></div></div>
+<div id="toast"></div>
+<div id="caption"></div>
+
+<!-- 課文/筆記面板 -->
+<div id="panel">
+  <div class="tabs">
+    <button data-tab="text" class="on" id="tabBtnText">📖 課文</button>
+    <button data-tab="note" id="tabBtnNote">📒 遊記筆記</button>
+    <button id="closePanel">✕</button>
+  </div>
+  <div id="tabText">
+    <label style="font-size:15px"><input type="checkbox" id="markToggle" checked> 標示步移法元素</label>
+    <div class="legend"><span class="m-seq">次序詞</span><span class="m-place">行蹤（地點）</span><span class="m-scene">景物描寫</span><span class="m-feel">感受</span></div>
+    <h3 class="ptitle">遊香港公園</h3>
+    <div id="paras"></div>
+  </div>
+  <div id="tabNote" class="hidden">
+    <p style="line-height:1.7">每完成一站，筆記便會記下作者的<span class="c-place">行蹤</span>、看到的<span class="c-scene">景物</span>和<span class="c-feel">感受</span>。這就是步移法的結構！</p>
+    <div id="notes"></div>
+  </div>
+</div>
+
+<!-- 對話框 -->
+<div id="modal" class="hidden"><div id="modalCard"></div></div>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+let seed=20240611; const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646;};
+
+/* ==================== 課文 ==================== */
+const PASSAGE=[
+'今天，我和家人一起到香港公園遊玩。我們先乘坐港鐵到金鐘站，然後步行十五分鐘，便到達香港公園了。剛走進公園裏，我已十分期待今天的旅程。',
+'首先，我們來到步道。步道的地面是用一塊塊石磚鋪成的，旁邊還種植了一棵棵大樹和花朵，環境十分優美。步道的盡頭有一座拱橋，能讓我們站在那觀賞人工湖。',
+'接着，我們走到人工湖旁邊的拱橋上。這座拱橋橫跨在人工湖上，湖面的倒影像一道彎彎的月亮。橋身和橋杆都是用石頭建造的，非常堅固，而且外形美觀。我站在橋上欣賞人工湖的風景，一羣錦鯉在水中游來游去，懶洋洋的烏龜在石頭上曬太陽。看着小動物們的動態，我覺得十分有趣。',
+'然後，我們沿着拱橋旁的一條小路走到瀑布的側面。瀑布的流水聲如沙子般沙沙地響起，我還聽見流水嘩啦嘩啦地擊打着石頭，水花四濺。我們走進了岩洞，在洞中觀瀑與在瀑布側面觀瀑的景致非常不同，它彷彿一塊透明的布，從天而降，十分壯觀，令我歎為觀止。',
+'最後，我們走出岩洞。剛走出岩洞，我感受到一陣清風伴送着我，路邊的花兒散發出陣陣花香，香氣撲鼻，令我心曠神怡。我非常滿意今次的旅程，我們依依不捨地離開，希望下次還可以再來觀賞這個美麗的公園。'
+];
+const MARKS=[
+ [['place','乘坐港鐵到金鐘站'],['place','到達香港公園'],['feel','十分期待']],
+ [['seq','首先'],['place','來到步道'],['scene','一塊塊石磚'],['scene','一棵棵大樹和花朵'],['feel','環境十分優美'],['place','步道的盡頭有一座拱橋']],
+ [['seq','接着'],['place','走到人工湖旁邊的拱橋上'],['scene','湖面的倒影像一道彎彎的月亮'],['scene','橋身和橋杆都是用石頭建造的'],['scene','一羣錦鯉在水中游來游去'],['scene','懶洋洋的烏龜在石頭上曬太陽'],['feel','我覺得十分有趣']],
+ [['seq','然後'],['place','走到瀑布的側面'],['scene','瀑布的流水聲如沙子般沙沙地響起'],['scene','嘩啦嘩啦地擊打着石頭，水花四濺'],['place','走進了岩洞'],['scene','彷彿一塊透明的布，從天而降'],['feel','十分壯觀，令我歎為觀止']],
+ [['seq','最後'],['place','走出岩洞'],['scene','一陣清風伴送着我'],['scene','路邊的花兒散發出陣陣花香，香氣撲鼻'],['feel','令我心曠神怡'],['feel','我非常滿意今次的旅程'],['feel','依依不捨']]
+];
+function paraHTML(i,marked){
+  const s=PASSAGE[i]; if(!marked) return s;
+  const r=[]; for(const [c,t] of MARKS[i]){const k=s.indexOf(t); if(k>=0) r.push([k,k+t.length,c]);}
+  r.sort((a,b)=>a[0]-b[0]); let out='',p=0;
+  for(const [a,b,c] of r){ if(a<p) continue; out+=s.slice(p,a)+`<span class="m-${c}">${s.slice(a,b)}</span>`; p=b; }
+  return out+s.slice(p);
+}
+const LEGEND='<span class="m-seq">次序詞</span><span class="m-place">行蹤</span><span class="m-scene">景物描寫</span><span class="m-feel">感受</span>';
+
+/* ==================== 站點資料 ==================== */
+const STATIONS=[
+{ name:'公園入口', para:0, pos:[0,6], r:3.2,
+  goal:'跟着<b style="color:#d49b00">黃色光柱</b>，走到香港公園的入口。',
+  narr:'今天，你和家人一起到香港公園遊玩。你們先乘坐港鐵到金鐘站，然後步行十五分鐘，便到達香港公園了！',
+  info:{t:'📘 認識「步移法」',html:'<p>「步移法」是寫遊記常用的方法：作者<b>一邊走，一邊寫</b>，按<b>遊覽的先後次序</b>，把在不同地點看到、聽到和感受到的寫下來。地點轉換了，景物也跟着改變，所以又叫<b>「移步換景」</b>。</p><div class="three"><span class="c-place">① 行蹤：去了哪裏？</span><span class="c-scene">② 景物：看到、聽到甚麼？</span><span class="c-feel">③ 感受：覺得怎樣？</span></div><p>今天，你就跟着作者的腳步，親身走一次「步移法」吧！</p>'},
+  tasks:[{id:'mtr',type:'click',tag:'mtr',text:'轉身找找「港鐵金鐘站」指示牌，並點擊它'}],
+  quiz:[
+   {q:'作者和家人怎樣到達香港公園？',o:['先乘坐港鐵到金鐘站，然後步行十五分鐘','乘坐巴士到中環，再步行十分鐘','乘坐的士直達香港公園','乘坐電車到灣仔，再步行五分鐘'],e:'第一段交代了遊覽的<b>時間</b>（今天）、<b>人物</b>（我和家人）、<b>地點</b>（香港公園）和<b>交通方法</b>（港鐵＋步行）。遊記開首要清楚交代這些資料。',h:'看看第一段第二句。'},
+   {q:'「剛走進公園裏，我已十分期待今天的旅程。」表達了作者怎樣的心情？',o:['期待、興奮','失望、不開心','害怕、緊張','疲倦、想回家'],e:'「十分期待」寫出作者對旅程充滿期望，也引起讀者想繼續看下去的興趣。'},
+   {q:'以下哪一項最能說明「步移法」？',o:['按遊覽的先後次序，一邊走一邊寫所見、所聞、所感','站在同一個地方不動，觀察四周的景物','只寫自己的感受，不寫景物','把景物由大至小排列來寫'],e:'步移法就是「移步換景」：隨着作者的腳步，地點轉換，景物也跟着改變。'}
+  ],
+  note:{seq:'開首',place:'港鐵金鐘站 → 步行到香港公園',scene:'—',feel:'十分期待'},
+  learned:'💡 步移法小貼士：遊記的<b>開首</b>要交代時間、人物、地點和交通方法，並可寫出期待的心情。'
+},
+{ name:'步道', para:1, pos:[0,-18], r:3.2,
+  goal:'「首先，我們來到步道。」走進大門，沿着<b>石磚步道</b>向前走。',
+  narr:'「首先，我們來到步道。」看看腳下的地面，再看看左右兩旁，你發現了甚麼？',
+  info:{t:'📘 步移法元素①：行蹤與次序詞',html:'<p>寫步移法時，要清楚交代<b>去了哪裏</b>。作者用 <span class="c-seq">首先</span> → <span class="c-seq">接着</span> → <span class="c-seq">然後</span> → <span class="c-seq">最後</span> 等表示次序的詞語，帶讀者跟着他的腳步遊覽，令文章<b>層次分明</b>。</p><p>試試看：低頭看看地面，再看看左右兩旁吧！</p>'},
+  tasks:[{id:'brick',type:'click',tag:'brick',text:'低頭觀察地面，點擊「一塊塊石磚」'},{id:'tree',type:'click',tag:'tree',text:'點擊路旁的「一棵棵大樹」'},{id:'flower',type:'click',tag:'flower',text:'點擊路旁的「花朵」'}],
+  quiz:[
+   {q:'第二段開首用了「首先」，有甚麼作用？',o:['交代步道是遊覽的第一個地點，表示遊覽次序','表示作者最喜歡步道','表示步道是公園最長的路','沒有特別作用'],e:'「首先、接着、然後、最後」是表示次序的詞語，能清楚交代作者的<b>行蹤</b>，令文章層次分明。'},
+   {q:'「步道的地面是用一塊塊石磚鋪成的」，用「一塊塊」比用「一塊」好，因為：',o:['表示石磚數量很多，描寫更具體生動','令句子的字數更多','表示石磚很大','表示石磚很舊'],e:'「一塊塊」、「一棵棵」是重疊的量詞，有「很多、每一」的意思，讓讀者想像到步道鋪滿石磚、種滿大樹的樣子。'},
+   {q:'以下哪一句描寫步道最優美、具體？',o:['步道旁邊種植了一棵棵大樹和花朵，環境十分優美。','步道有樹和花。','步道很長，我走得很累。','我走過了步道。'],e:'好的景物描寫要<b>具體</b>寫出看到的事物，再加上<b>感受</b>。'},
+   {q:'作者在步道有甚麼感受？',o:['環境十分優美','十分有趣','心曠神怡','歎為觀止'],e:'作者每到一個地點都會寫感受：步道——「環境十分優美」。'}
+  ],
+  note:{seq:'首先',place:'步道',scene:'一塊塊石磚、一棵棵大樹、花朵',feel:'環境十分優美'},
+  learned:'💡 步移法小貼士：用<b>次序詞</b>交代行蹤；重疊量詞（一塊塊、一棵棵）令景物描寫更生動。'
+},
+{ name:'拱橋', para:2, pos:[0,-55], r:3,
+  goal:'「步道的盡頭有一座拱橋」走到步道盡頭，登上<b>拱橋的最高處</b>。',
+  narr:'「接着，我們走到人工湖旁邊的拱橋上。」站在橋上，看看湖面、水中和石頭上，有甚麼景物？',
+  info:{t:'📘 步移法元素②：景物描寫（動靜結合）',html:'<p>到了每個地點，要<b>具體描寫景物</b>。作者站在橋上<b>定點觀察</b>：</p><ul><li><b>靜態</b>：拱橋、橋身、橋杆、倒影</li><li><b>動態</b>：錦鯉游來游去、烏龜曬太陽</li></ul><p>他還運用了<b>比喻</b>：「湖面的倒影像一道彎彎的月亮」。動靜結合，加上修辭，描寫就更生動！</p>'},
+  tasks:[
+   {id:'reflect',type:'look',sec:1.5,text:'在橋上<b>向下望</b>，觀察湖面拱橋的倒影',check:()=>onBridge(player.x,player.z)&&Math.abs(player.z+55)<9&&player.pitch<-0.35},
+   {id:'rail',type:'click',tag:'rail',text:'點擊用石頭建造的「橋杆」'},
+   {id:'koi',type:'click',tag:'koi',text:'找出在水中游來游去的「錦鯉」，並點擊牠'},
+   {id:'turtle',type:'click',tag:'turtle',text:'找出在石頭上曬太陽的「烏龜」，並點擊牠'}],
+  quiz:[
+   {q:'「湖面的倒影像一道彎彎的月亮」運用了甚麼修辭手法？',o:['比喻','擬人','誇張','設問'],e:'把拱橋的倒影比作「彎彎的月亮」，是<b>比喻</b>。你剛才在橋上看到的倒影，是不是彎彎的呢？'},
+   {q:'以下哪一句是描寫「動態」的句子？',o:['一羣錦鯉在水中游來游去','橋身和橋杆都是用石頭建造的','步道的盡頭有一座拱橋','這座拱橋橫跨在人工湖上'],e:'「游來游去」寫出錦鯉的動作，是<b>動態描寫</b>；拱橋不會動，是靜態描寫。動靜結合，景物更生動。'},
+   {q:'「懶洋洋的烏龜在石頭上曬太陽」，「懶洋洋」寫出了烏龜怎樣的樣子？',o:['悠閒舒服、慢吞吞的','忙碌緊張的','生氣兇惡的','害怕驚慌的'],e:'「懶洋洋」形容烏龜一動不動、很舒服地曬太陽，十分有趣。'},
+   {q:'以下哪一句描寫拱橋最好？',o:['橋身和橋杆都是用石頭建造的，非常堅固，而且外形美觀。','那是一座橋。','橋很大很大很大。','我走過了一座橋，然後回家。'],e:'作者寫出拱橋的<b>材料</b>（石頭）、<b>特點</b>（堅固）和<b>外形</b>（美觀），描寫具體。'},
+   {q:'看着小動物們的動態，作者有甚麼感受？',o:['十分有趣','十分害怕','十分疲倦','十分期待'],e:'拱橋一站的感受是：「我覺得十分有趣」。'}
+  ],
+  note:{seq:'接着',place:'人工湖旁邊的拱橋',scene:'倒影像彎彎的月亮、石橋、錦鯉、烏龜',feel:'十分有趣'},
+  learned:'💡 步移法小貼士：描寫景物可<b>動靜結合</b>，並運用<b>比喻</b>等修辭。'
+},
+{ name:'瀑布的側面', para:3, pos:[14,-87], r:3,
+  goal:'「沿着拱橋旁的一條小路」走過拱橋，沿小路走到<b>瀑布的側面</b>。',
+  narr:'「然後，我們沿着拱橋旁的一條小路走到瀑布的側面。」靜心聽聽，瀑布發出甚麼聲音？',
+  info:{t:'📘 多感官描寫：聽覺',html:'<p>除了用眼睛<b>看</b>，作者還用耳朵<b>聽</b>。「沙沙」、「嘩啦嘩啦」是<b>擬聲詞</b>，模仿聲音，讓讀者好像親耳聽到瀑布一樣。</p><p>🎧 請開啟聲音，靜心聽聽瀑布的流水聲吧！</p>'},
+  tasks:[
+   {id:'listen',type:'stay',sec:5,text:'站在瀑布側面，靜聽流水聲 5 秒'},
+   {id:'splash',type:'click',tag:'waterfall',cond:()=>!inCave(player.x,player.z),text:'點擊瀑布，觀察「水花四濺」'}],
+  quiz:[
+   {q:'「瀑布的流水聲如沙子般沙沙地響起」主要運用了哪種感官？',o:['聽覺','視覺','嗅覺','味覺'],e:'作者用耳朵「聽」流水聲。運用多種感官描寫，能讓讀者如身歷其境。'},
+   {q:'「嘩啦嘩啦」、「沙沙」屬於哪一類詞語？',o:['擬聲詞','量詞','連接詞','數量詞'],e:'<b>擬聲詞</b>模仿事物的聲音，令描寫更生動逼真。'},
+   {q:'「流水嘩啦嘩啦地擊打着石頭，水花四濺」中，「水花四濺」的意思是：',o:['水花向四周飛散','只有四朵水花','水面十分平靜','水花慢慢流走'],e:'「濺」是水受衝擊而向四方飛射。「水花四濺」寫出瀑布的水勢很大。'}
+  ],
+  note:{seq:'然後',place:'瀑布的側面',scene:'流水聲沙沙、嘩啦嘩啦、水花四濺',feel:'（運用聽覺描寫）'},
+  learned:'💡 步移法小貼士：描寫景物時可運用<b>聽覺</b>，加入<b>擬聲詞</b>。'
+},
+{ name:'岩洞', para:3, pos:[24,-96.5], r:3.5,
+  goal:'「我們走進了岩洞」沿小路繞到<b>岩洞入口</b>，走進岩洞裏。',
+  narr:'「我們走進了岩洞」——從洞裏向外看看瀑布，跟剛才在側面看到的有甚麼不同？',
+  info:{t:'📘 移步換景',html:'<p>觀察的<b>位置改變</b>了，看到的<b>景物也會跟着改變</b>。作者先在 <span class="c-place">瀑布側面</span> 觀瀑，再走進 <span class="c-place">岩洞</span> 觀瀑，景致非常不同——這正是步移法「移步換景」的特點！</p><p>試試從洞裏面向瀑布看看，它像甚麼？</p>'},
+  tasks:[{id:'caveview',type:'look',sec:3,text:'在岩洞中<b>面向瀑布</b>，觀賞 3 秒',check:()=>inRoom(player.x,player.z)&&Math.cos(player.yaw)<-0.7}],
+  quiz:[
+   {q:'在岩洞中看瀑布，「它彷彿一塊透明的布，從天而降」，作者把瀑布比作甚麼？',o:['一塊透明的布','一道彎彎的月亮','沙子','一塊石頭'],e:'從洞中向外看，瀑布像一塊透明的布從高處垂下來，你剛才也親眼看到了！'},
+   {q:'為甚麼作者說「在洞中觀瀑與在瀑布側面觀瀑的景致非常不同」？',o:['因為觀察的位置改變了，看到的景物也不同','因為天氣突然改變了','因為瀑布停止流動了','因為作者閉上了眼睛'],e:'這就是步移法<b>「移步換景」</b>的特點：地點轉換，景物也隨之改變。'},
+   {q:'「十分壯觀，令我歎為觀止」中，「歎為觀止」的意思是：',o:['讚歎看到的事物好到極點','因失望而歎氣','停止觀看','覺得十分沉悶'],e:'「歎為觀止」表示讚美所見到的事物好到極點，寫出作者對瀑布的讚歎。'}
+  ],
+  note:{seq:'然後',place:'走進岩洞',scene:'瀑布彷彿一塊透明的布，從天而降',feel:'十分壯觀，令我歎為觀止'},
+  learned:'💡 步移法小貼士：<b>移步換景</b>——位置不同，看到的景物也不同。'
+},
+{ name:'出口小路', para:4, pos:[45,-95.5], r:3,
+  goal:'「最後，我們走出岩洞。」穿過岩洞，從<b>另一邊</b>走出去。',
+  narr:'「最後，我們走出岩洞。」停一停，感受吹來的清風，再聞聞路邊的花香吧！',
+  info:{t:'📘 步移法元素③：感受',html:'<p>每到一個地點，作者都會寫下<b>感受</b>：步道「環境十分優美」、拱橋「十分有趣」、瀑布「歎為觀止」。</p><p>走出岩洞後，作者用<b>觸覺</b>（清風）和<b>嗅覺</b>（花香）來描寫，寫出「心曠神怡」的感受。</p>'},
+  tasks:[{id:'breeze',type:'stay',sec:3,text:'停一停，感受清風 3 秒'},{id:'smell',type:'click',tag:'flower2',text:'點擊路邊的花兒，聞聞花香'}],
+  quiz:[
+   {q:'「路邊的花兒散發出陣陣花香，香氣撲鼻」運用了哪種感官？',o:['嗅覺','聽覺','味覺','視覺'],e:'用鼻子聞到花香，是<b>嗅覺</b>描寫。'},
+   {q:'「我感受到一陣清風伴送着我」運用了哪種感官？',o:['觸覺','嗅覺','聽覺','味覺'],e:'皮膚感受到清風吹拂，是<b>觸覺</b>描寫。「伴送着我」把清風當作人來寫，好像朋友陪伴作者一樣（擬人）。'},
+   {q:'「令我心曠神怡」中，「心曠神怡」的意思是：',o:['心情開朗，精神愉快','心裏害怕，精神緊張','身體疲倦，想要休息','心情失落，悶悶不樂'],e:'「心曠神怡」形容心境開闊，精神愉快。'},
+   {q:'「我們依依不捨地離開，希望下次還可以再來觀賞這個美麗的公園」表達了作者怎樣的心情？',o:['很喜歡這個公園，捨不得離開','很想快點回家','對公園感到失望','覺得公園很沉悶'],e:'結尾<b>總結感受</b>，並回應開首的「十分期待」，表達對公園的喜愛。'}
+  ],
+  note:{seq:'最後',place:'走出岩洞（小路）',scene:'一陣清風、陣陣花香',feel:'心曠神怡'},
+  learned:'💡 步移法小貼士：每到一處都要寫<b>感受</b>；也可運用<b>觸覺、嗅覺</b>描寫。'
+},
+{ name:'公園出口（總結）', para:4, pos:[55.6,-77], r:3, type:'summary',
+  goal:'沿着花徑走到<b>公園出口</b>，完成總結挑戰。',
+  narr:'你已走完整個香港公園的旅程！離開之前，讓我們總結一下「步移法」。',
+  info:{t:'📘 結尾：總結感受',html:'<p>文章的結尾，作者<b>總結感受</b>：「我非常滿意今次的旅程，我們依依不捨地離開……」回應了開首「十分期待」的心情，首尾呼應。</p><p>現在，請完成最後的總結挑戰！</p>'},
+  tasks:[], quiz:[],
+  note:{seq:'結尾',place:'離開公園',scene:'—',feel:'非常滿意、依依不捨'}
+}];
+const SUMMARY_MCQ=[
+ {q:'用「步移法」寫遊記時，應該按甚麼次序來寫？',o:['按遊覽的先後次序（行蹤）','按景物的大小','按自己喜歡的程度','按景物名稱的筆畫多少'],e:'步移法跟着作者的腳步，按遊覽的先後次序來寫。'},
+ {q:'「移步換景」是甚麼意思？',o:['觀察的位置改變，看到的景物也隨着改變','景物會自己移動','站着不動，看同一個景物','把景物搬到別的地方'],e:'例如：在瀑布側面和在岩洞中看瀑布，景致非常不同。'},
+ {q:'以下哪一項<u>不是</u>「步移法」的元素？',o:['作者家人的姓名','行蹤（去了哪裏）','景物（看到、聽到甚麼）','感受（覺得怎樣）'],e:'步移法的三個元素：<b>行蹤、景物、感受</b>。'}
+];
+const CAPTIONS={
+ mtr:'「我們先乘坐港鐵到金鐘站，然後步行十五分鐘，便到達香港公園了。」',
+ gate:'「剛走進公園裏，我已十分期待今天的旅程。」',
+ brick:'「步道的地面是用一塊塊石磚鋪成的」',
+ tree:'「旁邊還種植了一棵棵大樹和花朵，環境十分優美。」',
+ flower:'「旁邊還種植了一棵棵大樹和花朵，環境十分優美。」',
+ rail:'「橋身和橋杆都是用石頭建造的，非常堅固，而且外形美觀。」',
+ koi:'「一羣錦鯉在水中游來游去」',
+ turtle:'「懶洋洋的烏龜在石頭上曬太陽」',
+ waterfall:()=>inCave(player.x,player.z)?'「它彷彿一塊透明的布，從天而降，十分壯觀，令我歎為觀止。」':'「我還聽見流水嘩啦嘩啦地擊打着石頭，水花四濺。」',
+ flower2:'「路邊的花兒散發出陣陣花香，香氣撲鼻，令我心曠神怡。」',
+ exitgate:'「我們依依不捨地離開，希望下次還可以再來觀賞這個美麗的公園。」'
+};
+
+/* ==================== 狀態 ==================== */
+const state={started:false,idx:0,phase:'approach',taskDone:{},prog:{},stars:0,modal:false,finished:false,notes:[],name:'',teacher:false,essay:'',startTime:0,muted:false,marked:true};
+const player={x:0,z:14,y:1.6,yaw:0,pitch:-0.05,bob:0};
+const cur=()=>STATIONS[state.idx];
+const MAX_STARS=STATIONS.reduce((s,t)=>s+t.quiz.length,0)+SUMMARY_MCQ.length+2;
+
+/* ==================== Three.js 場景 ==================== */
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+$('app').appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x9fd4f5);
+scene.fog=new THREE.Fog(0xbfe3f7,80,280);
+const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,0.1,600);
+camera.rotation.order='YXZ';
+scene.add(new THREE.HemisphereLight(0xe3f3ff,0x557a35,1.15));
+const sun=new THREE.DirectionalLight(0xfff1d0,2.0);
+sun.position.set(45,80,20); sun.target.position.set(15,0,-50);
+sun.castShadow=true; sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-85,right:85,top:85,bottom:-85,near:1,far:260});
+sun.shadow.bias=-0.0006;
+scene.add(sun,sun.target);
+
+function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');draw(g,w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t;}
+const grassTex=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#6fae4a';g.fillRect(0,0,w,h);for(let i=0;i<5000;i++){g.fillStyle=Math.random()<.5?'rgba(55,115,35,.5)':'rgba(150,205,95,.4)';g.fillRect(Math.random()*w,Math.random()*h,2,3+Math.random()*4);}});
+grassTex.repeat.set(1/6,1/6);
+const brickTex=()=>canvasTex(256,256,(g,w,h)=>{g.fillStyle='#776f63';g.fillRect(0,0,w,h);const rows=8,cols=4,bh=h/rows,bw=w/cols;for(let r=0;r<rows;r++)for(let c=-1;c<=cols;c++){const x=c*bw+(r%2)*bw/2,y=r*bh;const v=145+Math.random()*55|0;g.fillStyle=`rgb(${v+18},${v+6},${v-18})`;g.fillRect(x+3,y+3,bw-6,bh-6);for(let k=0;k<25;k++){g.fillStyle='rgba(0,0,0,.08)';g.fillRect(x+3+Math.random()*(bw-8),y+3+Math.random()*(bh-8),3,3);}}});
+const pebbleTex=()=>canvasTex(256,256,(g,w,h)=>{g.fillStyle='#bca37a';g.fillRect(0,0,w,h);for(let i=0;i<900;i++){const v=150+Math.random()*80|0;g.fillStyle=`rgb(${v},${v-15},${v-40})`;g.beginPath();g.arc(Math.random()*w,Math.random()*h,1+Math.random()*3.5,0,7);g.fill();}});
+const pavedTex=()=>canvasTex(256,256,(g,w,h)=>{g.fillStyle='#bdb8ae';g.fillRect(0,0,w,h);for(let y=0;y<4;y++)for(let x=0;x<4;x++){const v=200+Math.random()*30|0;g.fillStyle=`rgb(${v},${v-4},${v-12})`;g.fillRect(x*64+2,y*64+2,60,60);}});
+const stoneTex=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#8d877c';g.fillRect(0,0,w,h);for(let r=0;r<4;r++)for(let c=-1;c<=3;c++){const x=c*85+(r%2)*42,y=r*64;const v=165+Math.random()*40|0;g.fillStyle=`rgb(${v},${v-3},${v-12})`;g.fillRect(x+3,y+3,79,58);for(let k=0;k<40;k++){g.fillStyle='rgba(60,50,40,.1)';g.fillRect(x+4+Math.random()*75,y+4+Math.random()*52,3,3);}}});
+stoneTex.repeat.set(0.45,0.45);
+const rockTex=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#776c5f';g.fillRect(0,0,w,h);for(let i=0;i<3000;i++){const v=80+Math.random()*90|0;g.fillStyle=`rgba(${v},${v-8},${v-20},.5)`;g.fillRect(Math.random()*w,Math.random()*h,2+Math.random()*6,2+Math.random()*4);}});
+rockTex.repeat.set(3,3);
+
+const WATER_Y=-0.4;
+const LAKE={x:0,z:-55,rx:26,rz:9};
+const POOL={x:24,z:-89,rx:5,rz:2.4};
+const BR={zc:-55,half:11};
+const deckYu=u=>0.3+2.7*(1-(u/BR.half)**2);
+const onBridge=(x,z)=>Math.abs(x)<1.2&&z<-44&&z>-66;
+const groundY=(x,z)=>onBridge(x,z)?deckYu(z-BR.zc):0;
+const inEll=(x,z,e,m=0)=>((x-e.x)/(e.rx+m))**2+((z-e.z)/(e.rz+m))**2<1;
+const inCave=(x,z)=>x>8&&x<40&&z<-92&&z>-100;
+const inRoom=(x,z)=>x>18.3&&x<29.7&&z<-92.8&&z>-99.8;
+
+const boxes=[], circles=[], interact=[];
+const std=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.9},o));
+const woodMat=std(0x7a5532);
+
+/* 地面（湖和水池挖空） */
+{
+  const sh=new THREE.Shape(); sh.moveTo(-220,-220); sh.lineTo(220,-220); sh.lineTo(220,220); sh.lineTo(-220,220); sh.lineTo(-220,-220);
+  const h1=new THREE.Path(); h1.absellipse(LAKE.x,-LAKE.z,LAKE.rx,LAKE.rz,0,Math.PI*2,true); sh.holes.push(h1);
+  const h2=new THREE.Path(); h2.absellipse(POOL.x,-POOL.z,POOL.rx,POOL.rz,0,Math.PI*2,true); sh.holes.push(h2);
+  const geo=new THREE.ShapeGeometry(sh,48); geo.rotateX(-Math.PI/2);
+  const ground=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({map:grassTex,roughness:1}));
+  ground.receiveShadow=true; scene.add(ground); interact.push(ground);
+}
+/* 小路 */
+const PATHS={
+ plaza:{pts:[[0,19],[0,3]],w:6,tex:pavedTex(),tile:3},
+ walk:{pts:[[0,3],[0,-44]],w:4,tex:brickTex(),tile:2,tag:'brick'},
+ trail1:{pts:[[0,-66],[0,-70],[6,-78],[11,-84],[14,-87],[8,-89.5],[5,-92.5],[5,-96.5],[9,-96.5]],w:2.6,tex:pebbleTex(),tile:2.5},
+ trail2:{pts:[[39,-96.5],[45,-96.5],[51,-90],[55,-82],[56,-70],[56,-64]],w:3,tex:pebbleTex(),tile:2.5}
+};
+function buildPath(p){
+  const mat=new THREE.MeshStandardMaterial({map:p.tex,roughness:1,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+  for(let i=0;i<p.pts.length-1;i++){
+    const [x1,z1]=p.pts[i],[x2,z2]=p.pts[i+1]; const dx=x2-x1,dz=z2-z1,len=Math.hypot(dx,dz);
+    const geo=new THREE.PlaneGeometry(p.w,len); geo.rotateX(-Math.PI/2);
+    const uv=geo.attributes.uv; for(let k=0;k<uv.count;k++) uv.setXY(k,uv.getX(k)*p.w/p.tile,uv.getY(k)*len/p.tile);
+    const m=new THREE.Mesh(geo,mat); m.position.set((x1+x2)/2,0.02,(z1+z2)/2); m.rotation.y=Math.atan2(dx,dz); m.receiveShadow=true;
+    if(p.tag){m.userData.tag=p.tag;} scene.add(m); interact.push(m);
+    if(i>0){const d=new THREE.Mesh(new THREE.CircleGeometry(p.w/2,20).rotateX(-Math.PI/2),mat); d.position.set(x1,0.015,z1); d.receiveShadow=true; scene.add(d);}
+  }
+}
+Object.values(PATHS).forEach(buildPath);
+function distSeg(px,pz,ax,az,bx,bz){const dx=bx-ax,dz=bz-az;const t=clamp(((px-ax)*dx+(pz-az)*dz)/(dx*dx+dz*dz),0,1);return Math.hypot(px-ax-t*dx,pz-az-t*dz);}
+function nearPath(x,z,m){for(const p of Object.values(PATHS))for(let i=0;i<p.pts.length-1;i++)if(distSeg(x,z,...p.pts[i],...p.pts[i+1])<m+p.w/2)return true;return false;}
+
+/* 人工湖 */
+const rockMat=new THREE.MeshStandardMaterial({map:rockTex,color:0xb0a594,roughness:1,flatShading:true});
+const rockGeo=new THREE.DodecahedronGeometry(1,0);
+function rock(x,y,z,sx,sy,sz){const m=new THREE.Mesh(rockGeo,rockMat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.rotation.set(rnd()*3,rnd()*3,rnd()*3);m.castShadow=m.receiveShadow=true;scene.add(m);return m;}
+const rippleTex=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#ffffff';g.fillRect(0,0,w,h);g.strokeStyle='rgba(120,170,190,.35)';g.lineWidth=2;for(let i=0;i<40;i++){g.beginPath();const y=Math.random()*h;g.moveTo(0,y);for(let x=0;x<=w;x+=16)g.lineTo(x,y+Math.sin(x*.05+i)*4);g.stroke();}});
+rippleTex.repeat.set(4,2);
+const waterMat=new THREE.MeshPhongMaterial({color:0x4aa3b8,map:rippleTex,transparent:true,opacity:0.6,shininess:100,specular:0xffffff,depthWrite:false});
+{
+  const w=new THREE.Mesh(new THREE.CircleGeometry(1,72).scale(LAKE.rx,LAKE.rz,1).rotateX(-Math.PI/2),waterMat); w.position.set(LAKE.x,WATER_Y,LAKE.z); scene.add(w);
+  const wall=new THREE.Mesh(new THREE.CylinderGeometry(1,1,7,72,1,true).scale(LAKE.rx,1,LAKE.rz),std(0x4b5a3c,{side:THREE.DoubleSide})); wall.position.set(LAKE.x,-3.5,LAKE.z); scene.add(wall);
+  const bed=new THREE.Mesh(new THREE.CircleGeometry(1,48).scale(LAKE.rx,LAKE.rz,1).rotateX(-Math.PI/2),std(0x2f4a3a)); bed.position.set(LAKE.x,-7,LAKE.z); scene.add(bed);
+  for(let a=0;a<Math.PI*2;a+=0.11){const x=Math.cos(a)*(LAKE.rx+0.2),z=LAKE.z+Math.sin(a)*(LAKE.rz+0.2); if(Math.abs(x)<3.5) continue; const s=0.5+rnd()*0.5; rock(x,-0.05,z,s*1.3,s*0.6,s);}
+  const lilyMat=std(0x4c9a3a,{side:THREE.DoubleSide});
+  for(let i=0;i<16;i++){let x,z; do{x=(rnd()-.5)*44;z=LAKE.z+(rnd()-.5)*14;}while(Math.abs(x)<3||!inEll(x,z,LAKE,-2)); const l=new THREE.Mesh(new THREE.CircleGeometry(0.5+rnd()*0.4,16,0,Math.PI*1.8).rotateX(-Math.PI/2),lilyMat); l.position.set(x,WATER_Y+0.03,z); l.rotation.y=rnd()*6; scene.add(l);}
+}
+/* 拱橋 */
+const bridgeGroup=new THREE.Group(); scene.add(bridgeGroup);
+{
+  const s=new THREE.Shape(); s.moveTo(-11,-1); s.lineTo(-11,0.3);
+  for(let i=1;i<=40;i++){const u=-11+22*i/40; s.lineTo(u,deckYu(u));}
+  s.lineTo(11,-1); s.lineTo(6.5,-1); s.lineTo(6.5,-0.4); s.absellipse(0,-0.4,6.5,2.6,0,Math.PI,false); s.lineTo(-6.5,-1); s.closePath();
+  const geo=new THREE.ExtrudeGeometry(s,{depth:3,bevelEnabled:false,curveSegments:28}); geo.translate(0,0,-1.5);
+  const bmat=new THREE.MeshStandardMaterial({map:stoneTex,roughness:.95});
+  const b=new THREE.Mesh(geo,bmat); b.rotation.y=Math.PI/2; b.position.set(0,0,BR.zc); b.castShadow=b.receiveShadow=true; b.userData.tag='rail'; bridgeGroup.add(b);
+  const railMat=new THREE.MeshStandardMaterial({color:0xc9c3b5,map:stoneTex,roughness:.9});
+  for(const sx of [-1.38,1.38]){
+    const posts=[]; for(let k=0;k<=14;k++){const u=-10.5+k*1.5; posts.push(new THREE.Vector3(sx,deckYu(u),BR.zc+u));}
+    posts.forEach(p=>{const m=new THREE.Mesh(new THREE.BoxGeometry(0.24,1.0,0.24),railMat); m.position.set(p.x,p.y+0.5,p.z); m.castShadow=true; m.userData.tag='rail'; bridgeGroup.add(m);});
+    for(let k=0;k<posts.length-1;k++){for(const hh of [0.95,0.5]){const a=posts[k].clone(),c=posts[k+1].clone(); a.y+=hh; c.y+=hh; const len=a.distanceTo(c); const m=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.14,len),railMat); m.position.copy(a).lerp(c,0.5); m.lookAt(c); m.castShadow=true; m.userData.tag='rail'; bridgeGroup.add(m);}}
+  }
+  bridgeGroup.children.forEach(c=>interact.push(c));
+  const mirror=bridgeGroup.clone(); mirror.scale.y=-1; mirror.position.y=2*WATER_Y; mirror.traverse(o=>{o.castShadow=false;}); scene.add(mirror);
+}
+/* 錦鯉 */
+const kois=[];
+{
+  const bodyGeo=new THREE.SphereGeometry(0.2,10,8), tailGeo=new THREE.ConeGeometry(0.15,0.34,6); tailGeo.rotateX(Math.PI/2);
+  const hitGeo=new THREE.SphereGeometry(0.85,8,6), hitMat=new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false});
+  const cols=[0xff7a1a,0xf4f1ea,0xe8402a,0xffc23a,0xff9a50];
+  for(let i=0;i<14;i++){
+    const g=new THREE.Group(); const mat=std(cols[i%5],{roughness:.4});
+    const b=new THREE.Mesh(bodyGeo,mat); b.scale.set(0.8,0.6,2.0);
+    const tl=new THREE.Mesh(tailGeo,mat); tl.position.z=-0.45;
+    g.add(b,tl,new THREE.Mesh(hitGeo,hitMat)); g.userData.tag='koi'; scene.add(g); interact.push(g);
+    const side=i%2?1:-1;
+    kois.push({g,tl,cx:side*(6+rnd()*8),cz:LAKE.z+(rnd()-.5)*6,rx:1.5+rnd()*2.5,rz:1+rnd()*1.5,sp:(0.35+rnd()*0.4)*(rnd()<.5?1:-1),ph:rnd()*6.28});
+  }
+}
+/* 烏龜 */
+const turtles=[];
+function makeTurtle(x,z,ry){
+  rock(x,-0.25,z,1.5,0.55,1.2);
+  const g=new THREE.Group();
+  const shell=new THREE.Mesh(new THREE.SphereGeometry(0.45,16,10,0,Math.PI*2,0,Math.PI/2),std(0x55662e,{flatShading:true})); shell.scale.set(1,0.6,1.25); shell.castShadow=true;
+  const skin=std(0x7d8f4e);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(0.14,10,8),skin); head.position.set(0,0.09,0.62);
+  g.add(shell,head);
+  for(const [lx,lz] of [[.35,.38],[-.35,.38],[.35,-.38],[-.35,-.38]]){const l=new THREE.Mesh(new THREE.SphereGeometry(0.1,8,6),skin); l.scale.set(1.3,0.6,1); l.position.set(lx,0.02,lz); g.add(l);}
+  const hit=new THREE.Mesh(new THREE.SphereGeometry(1.0,8,6),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false})); g.add(hit);
+  g.position.set(x,0.25,z); g.rotation.y=ry; g.userData.tag='turtle'; scene.add(g); interact.push(g);
+  turtles.push({g,head,ph:rnd()*6});
+}
+makeTurtle(5,-51,0.6); makeTurtle(-7,-58.5,-2.2); makeTurtle(9.5,-59,2.6);
+
+/* 岩石山、岩洞、瀑布 */
+const CLIFF=[[8,40,-106,-100,0,13],[8,40,-100,-92,5,13],[8,18,-95,-92,0,5],[8,18,-100,-98,0,5],[30,40,-95,-92,0,5],[30,40,-100,-98,0,5],[18,20,-93,-92,0,5],[28,30,-93,-92,0,5]];
+CLIFF.forEach(([x1,x2,z1,z2,y1,y2])=>{
+  const m=new THREE.Mesh(new THREE.BoxGeometry(x2-x1,y2-y1,z2-z1),rockMat); m.position.set((x1+x2)/2,(y1+y2)/2,(z1+z2)/2); m.castShadow=m.receiveShadow=true; scene.add(m); interact.push(m);
+  if(y1===0) boxes.push({x1,x2,z1,z2});
+});
+boxes.push({x1:8,x2:40,z1:-106,z2:-100});
+boxes.push({x1:20,x2:28,z1:-92.6,z2:-91});
+for(let i=0;i<40;i++){const x=8+rnd()*32,z=-106+rnd()*14; const s=1+rnd()*2; rock(x,13+rnd()*0.5,z,s*1.4,s*0.8,s*1.2);}
+for(let i=0;i<14;i++){const x=8+rnd()*32; if(x>18&&x<30) continue; const s=0.8+rnd()*1.3; rock(x,6+rnd()*6,-92,s,s,s*0.7);}
+for(let i=0;i<10;i++){rock(8,4+rnd()*8,-106+rnd()*14,0.8+rnd(),1+rnd(),1+rnd()); rock(40,4+rnd()*8,-106+rnd()*14,0.8+rnd(),1+rnd(),1+rnd());}
+{ const cf=new THREE.Mesh(new THREE.PlaneGeometry(32,8).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({map:rockTex,color:0x8a8070,roughness:1})); cf.position.set(24,0.03,-96); cf.receiveShadow=true; scene.add(cf);
+  const l1=new THREE.PointLight(0x9fc4ff,25,16,1.5); l1.position.set(24,4,-96.5); scene.add(l1);
+  for(const x of [13,35]){const l=new THREE.PointLight(0xffb070,18,10,1.5); l.position.set(x,3.8,-96.5); scene.add(l); const lamp=new THREE.Mesh(new THREE.SphereGeometry(0.15,8,6),new THREE.MeshBasicMaterial({color:0xffd9a0})); lamp.position.copy(l.position); scene.add(lamp);} }
+const wfTex=canvasTex(128,256,(g,w,h)=>{g.fillStyle='rgba(190,225,250,0.55)';g.fillRect(0,0,w,h);for(let i=0;i<220;i++){g.strokeStyle=`rgba(255,255,255,${0.3+Math.random()*0.6})`;g.lineWidth=1+Math.random()*3;const x=Math.random()*w,y=Math.random()*h;g.beginPath();g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*2,y+20+Math.random()*60);g.stroke();}});
+wfTex.repeat.set(2,1.5);
+const wfTex2=wfTex.clone(); wfTex2.needsUpdate=true; wfTex2.repeat.set(3,1);
+const waterfall=new THREE.Mesh(new THREE.PlaneGeometry(8,13),new THREE.MeshBasicMaterial({map:wfTex,transparent:true,opacity:0.82,side:THREE.DoubleSide,depthWrite:false}));
+waterfall.position.set(24,6.5,-91.6); waterfall.userData.tag='waterfall'; scene.add(waterfall); interact.push(waterfall);
+const waterfall2=new THREE.Mesh(new THREE.PlaneGeometry(7.6,13),new THREE.MeshBasicMaterial({map:wfTex2,transparent:true,opacity:0.45,side:THREE.DoubleSide,depthWrite:false}));
+waterfall2.position.set(24,6.5,-91.45); scene.add(waterfall2);
+{ const top=new THREE.Mesh(new THREE.PlaneGeometry(7,7).rotateX(-Math.PI/2),waterMat); top.position.set(24,13.05,-95.5); scene.add(top);
+  const pw=new THREE.Mesh(new THREE.CircleGeometry(1,40).scale(POOL.rx,POOL.rz,1).rotateX(-Math.PI/2),waterMat); pw.position.set(POOL.x,-0.25,POOL.z); scene.add(pw);
+  const pwall=new THREE.Mesh(new THREE.CylinderGeometry(1,1,3,40,1,true).scale(POOL.rx,1,POOL.rz),std(0x4b5a3c,{side:THREE.DoubleSide})); pwall.position.set(POOL.x,-1.5,POOL.z); scene.add(pwall);
+  const pbed=new THREE.Mesh(new THREE.CircleGeometry(1,30).scale(POOL.rx,POOL.rz,1).rotateX(-Math.PI/2),std(0x2f4a3a)); pbed.position.set(POOL.x,-3,POOL.z); scene.add(pbed);
+  for(let a=0;a<Math.PI*2;a+=0.35){const x=POOL.x+Math.cos(a)*(POOL.rx+0.2),z=POOL.z+Math.sin(a)*(POOL.rz+0.2); if(z<-91.4) continue; const s=0.4+rnd()*0.4; rock(x,0,z,s*1.3,s*0.7,s);}
+  [[21.5,-90.6],[24.3,-90.9],[26.8,-90.5],[23,-89.6]].forEach(([x,z])=>rock(x,-0.1,z,0.7,0.5,0.6)); }
+const SPL=500, splGeo=new THREE.BufferGeometry(), splPos=new Float32Array(SPL*3), splVel=new Float32Array(SPL*3);
+function resetSplash(i){splPos[i*3]=24+(Math.random()-.5)*7.5;splPos[i*3+1]=-0.1;splPos[i*3+2]=-91.2+Math.random()*0.5;splVel[i*3]=(Math.random()-.5)*2.5;splVel[i*3+1]=1+Math.random()*3.5;splVel[i*3+2]=Math.random()*2.8;}
+for(let i=0;i<SPL;i++){resetSplash(i);splPos[i*3+1]=Math.random()*2;}
+splGeo.setAttribute('position',new THREE.BufferAttribute(splPos,3));
+scene.add(new THREE.Points(splGeo,new THREE.PointsMaterial({color:0xffffff,size:0.14,transparent:true,opacity:0.85,depthWrite:false})));
+
+/* 樹木 */
+const trunkGeo=new THREE.CylinderGeometry(0.18,0.3,2.4,7); trunkGeo.translate(0,1.2,0);
+const leafGeo=new THREE.IcosahedronGeometry(1.5,1);
+const trunkMat=std(0x6b4a2b);
+const leafMats=[0x3f8f3a,0x4fa045,0x2f7a35,0x5aa84a].map(c=>std(c,{flatShading:true}));
+function makeTree(x,z,s=1){
+  const g=new THREE.Group(); const t=new THREE.Mesh(trunkGeo,trunkMat); t.castShadow=true; g.add(t);
+  const n=2+Math.floor(rnd()*2);
+  for(let k=0;k<n;k++){const l=new THREE.Mesh(leafGeo,leafMats[Math.floor(rnd()*4)]); l.position.set((rnd()-.5)*1.3,2.8+k*0.8+rnd()*0.4,(rnd()-.5)*1.3); l.scale.setScalar(0.75+rnd()*0.45); l.castShadow=true; g.add(l);}
+  g.position.set(x,0,z); g.scale.setScalar(s); g.rotation.y=rnd()*6; g.userData.tag='tree'; scene.add(g); interact.push(g);
+  circles.push({x,z,r:0.35*s});
+}
+for(let z=-2;z>=-42;z-=5){ makeTree(-5,z+rnd(),1+rnd()*0.3); makeTree(5,z+rnd(),1+rnd()*0.3); }
+for(let i=0,c=0;i<500&&c<120;i++){
+  const x=-36+rnd()*106, z=-110+rnd()*128;
+  if(nearPath(x,z,3)||inEll(x,z,LAKE,3)||(x>2&&x<46&&z>-110&&z<-84)||inEll(x,z,POOL,3)||Math.abs(z-3)<2||Math.abs(z+74)<2||(z>3&&Math.abs(x)<8)) continue;
+  makeTree(x,z,0.9+rnd()*0.7); c++;
+}
+/* 花朵 */
+const dummy=new THREE.Object3D();
+function flowerBed(pts,tag){
+  const n=pts.length;
+  const bush=new THREE.InstancedMesh(new THREE.SphereGeometry(0.34,7,5),std(0x3c8a34,{flatShading:true}),n);
+  const fl=new THREE.InstancedMesh(new THREE.SphereGeometry(0.11,6,5),std(0xffffff,{roughness:.6}),n*3);
+  const cols=[0xff6fa8,0xff3b3b,0xffd23b,0xb36bff,0xffffff,0xff9a3b].map(c=>new THREE.Color(c));
+  pts.forEach(([x,z],i)=>{
+    dummy.position.set(x,0.22,z); dummy.scale.set(1,0.75,1); dummy.updateMatrix(); bush.setMatrixAt(i,dummy.matrix);
+    const col=cols[Math.floor(rnd()*cols.length)];
+    for(let k=0;k<3;k++){dummy.position.set(x+(rnd()-.5)*0.5,0.45+rnd()*0.12,z+(rnd()-.5)*0.5); dummy.scale.setScalar(0.8+rnd()*0.5); dummy.updateMatrix(); fl.setMatrixAt(i*3+k,dummy.matrix); fl.setColorAt(i*3+k,col);}
+  });
+  bush.castShadow=true; bush.receiveShadow=true; bush.userData.tag=tag; fl.userData.tag=tag;
+  scene.add(bush,fl); interact.push(bush,fl);
+}
+{ const a=[]; for(let z=-1;z>-43;z-=0.75){a.push([-(2.5+rnd()*0.6),z]); a.push([2.5+rnd()*0.6,z]);} flowerBed(a,'flower');
+  const b=[]; const P=PATHS.trail2.pts; for(let i=0;i<P.length-1;i++){const [x1,z1]=P[i],[x2,z2]=P[i+1]; const len=Math.hypot(x2-x1,z2-z1),nx=-(z2-z1)/len,nz=(x2-x1)/len; for(let d=(i===0?2:0);d<len;d+=0.8){const t=d/len,x=x1+(x2-x1)*t,z=z1+(z2-z1)*t; for(const sd of [-1,1]){const o=2.1+rnd()*0.5; const fx=x+nx*o*sd,fz=z+nz*o*sd; if(Math.abs(fz+74)<0.8) continue; b.push([fx,fz]);}}} flowerBed(b,'flower2');
+  const c=[]; for(let x=-2.6;x<=2.6;x+=0.8){c.push([x-5.5,4.5]);c.push([x+5.5,4.5]);} flowerBed(c,'flower'); }
+
+/* 標示牌 */
+function makeSign(lines,x,z,rotY=0,o={}){
+  const w=o.w||2.4,h=o.h||1,y=o.y||1.7,cw=512,ch=Math.round(512*h/w);
+  const tex=canvasTex(cw,ch,(g)=>{g.fillStyle=o.bg||'#2f6b3c';g.fillRect(0,0,cw,ch);g.strokeStyle=o.border||'#f3d27a';g.lineWidth=10;g.strokeRect(8,8,cw-16,ch-16);g.fillStyle=o.fg||'#fff';g.textAlign='center';g.textBaseline='middle';const n=lines.length;const fs=Math.min(ch/(n*1.3),o.fs||120);lines.forEach((l,i)=>{g.font=`bold ${i===0?fs:fs*0.7}px "PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif`;g.fillText(l,cw/2,ch/2+(i-(n-1)/2)*fs*1.15);});});
+  tex.wrapS=tex.wrapT=THREE.ClampToEdgeWrapping;
+  const grp=new THREE.Group(); const fm=new THREE.MeshStandardMaterial({map:tex,roughness:.8});
+  const board=new THREE.Mesh(new THREE.BoxGeometry(w+0.12,h+0.12,0.08),woodMat); board.position.y=y;
+  const f1=new THREE.Mesh(new THREE.PlaneGeometry(w,h),fm); f1.position.set(0,y,0.045);
+  const f2=new THREE.Mesh(new THREE.PlaneGeometry(w,h),fm); f2.position.set(0,y,-0.045); f2.rotation.y=Math.PI;
+  grp.add(board,f1,f2);
+  if(o.post!==false){for(const sx of [-w/2+0.15,w/2-0.15]){const p=new THREE.Mesh(new THREE.BoxGeometry(0.12,y,0.12),woodMat);p.position.set(sx,y/2,0);p.castShadow=true;grp.add(p);}}
+  grp.position.set(x,0,z); grp.rotation.y=rotY; board.castShadow=true;
+  if(o.tag){grp.userData.tag=o.tag; interact.push(grp);} scene.add(grp); return grp;
+}
+function makeGate(x,z,half,lines,tag){
+  const pm=new THREE.MeshStandardMaterial({map:stoneTex,color:0xe8e0d0});
+  for(const sx of [-half,half]){const p=new THREE.Mesh(new THREE.BoxGeometry(0.9,4.6,0.9),pm); p.position.set(x+sx,2.3,z); p.castShadow=true; scene.add(p); boxes.push({x1:x+sx-0.45,x2:x+sx+0.45,z1:z-0.45,z2:z+0.45});}
+  const beam=new THREE.Mesh(new THREE.BoxGeometry(half*2+1.2,0.5,1),std(0x8a3b2a)); beam.position.set(x,4.75,z); beam.castShadow=true; scene.add(beam);
+  makeSign(lines,x,z+0.55,0,{w:half*1.3,h:1.1,y:3.9,post:false,bg:'#1f5a32',tag});
+}
+makeGate(0,3,3.8,['香港公園','Hong Kong Park'],'gate');
+makeGate(56,-74,3.2,['出口','EXIT'],'exitgate');
+makeSign(['港鐵 金鐘站','MTR Admiralty  ← 步行約15分鐘'],3.8,15.5,-0.3,{w:3,h:1.2,bg:'#c8102e',border:'#fff',tag:'mtr'});
+makeSign(['步道','Walkway'],3.4,-1,0.4,{w:1.8,h:0.9});
+makeSign(['拱橋 · 人工湖','Bridge & Lake'],3.2,-41.5,0.3,{w:2.6,h:0.9});
+makeSign(['瀑布 →','Waterfall'],2.6,-68,0.6,{w:1.8,h:0.9});
+makeSign(['岩洞入口','Cave ↓'],3.2,-91,Math.PI/2,{w:1.8,h:0.9});
+makeSign(['出口 →','Exit'],44,-93.8,-0.4,{w:1.8,h:0.9});
+/* 圍籬 */
+const hedgeMat=std(0x3b7d34,{flatShading:true});
+function hedge(x1,x2,z1,z2){const m=new THREE.Mesh(new THREE.BoxGeometry(x2-x1,1.3,z2-z1),hedgeMat);m.position.set((x1+x2)/2,0.65,(z1+z2)/2);m.castShadow=m.receiveShadow=true;scene.add(m);boxes.push({x1,x2,z1,z2});}
+hedge(-38,-37,-112,20); hedge(71,72,-112,20); hedge(-38,72,-113,-112); hedge(-38,72,19.5,20.5);
+hedge(-37,-4.5,2.5,3.5); hedge(4.5,71,2.5,3.5); hedge(41,52.5,-74.5,-73.5); hedge(59.5,71,-74.5,-73.5);
+/* 背景：雲和香港高樓 */
+{ const cm=std(0xffffff,{emissive:0xffffff,emissiveIntensity:.25,roughness:1});
+  for(let i=0;i<14;i++){const g=new THREE.Group();for(let k=0;k<5;k++){const s=new THREE.Mesh(new THREE.SphereGeometry(4+rnd()*4,10,8),cm);s.position.set(k*5-10,rnd()*2,rnd()*4);s.scale.y=0.55;g.add(s);}g.position.set(-150+rnd()*330,55+rnd()*25,-200+rnd()*300);scene.add(g);}
+  const wt=canvasTex(64,128,(g,w,h)=>{g.fillStyle='#8396a8';g.fillRect(0,0,w,h);for(let y=4;y<h;y+=9)for(let x=4;x<w;x+=9){g.fillStyle=Math.random()<.5?'#d5e4f0':'#62778a';g.fillRect(x,y,5,5);}}); wt.repeat.set(2,5);
+  const bms=[0xffffff,0xdde6ee,0xc7d3dd,0xeeeeee].map(c=>new THREE.MeshStandardMaterial({color:c,map:wt,roughness:.6}));
+  for(let i=0;i<46;i++){const a=rnd()*Math.PI*2,r=150+rnd()*45,h=35+rnd()*95,w=10+rnd()*14;const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,w),bms[i%4]);m.position.set(15+Math.cos(a)*r,h/2,-45+Math.sin(a)*r);scene.add(m);} }
+/* 黃色光柱 */
+const beacon=new THREE.Group();
+{ const c=new THREE.Mesh(new THREE.CylinderGeometry(0.9,0.9,30,24,1,true),new THREE.MeshBasicMaterial({color:0xffd23b,transparent:true,opacity:0.22,depthWrite:false,side:THREE.DoubleSide})); c.position.y=15; beacon.add(c);
+  const ring=new THREE.Mesh(new THREE.RingGeometry(1.7,2.1,40).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xffc400,transparent:true,opacity:0.85,side:THREE.DoubleSide})); ring.position.y=0.06; beacon.add(ring);
+  const d=new THREE.Mesh(new THREE.OctahedronGeometry(0.45),new THREE.MeshStandardMaterial({color:0xffc400,emissive:0xffa000,emissiveIntensity:.6})); d.position.y=3.2; d.name='dia'; beacon.add(d); }
+scene.add(beacon);
+function placeBeacon(){ if(state.finished){beacon.visible=false;return;} const [x,z]=cur().pos; beacon.position.set(x,groundY(x,z),z); beacon.visible=true; }
+/* 花瓣（清風） */
+const PET=160, petGeo=new THREE.BufferGeometry(), petPos=new Float32Array(PET*3);
+petGeo.setAttribute('position',new THREE.BufferAttribute(petPos,3));
+const petals=new THREE.Points(petGeo,new THREE.PointsMaterial({color:0xff9ec7,size:0.16,transparent:true,opacity:0.9,depthWrite:false})); petals.visible=false; scene.add(petals);
+function resetPetal(i){petPos[i*3]=player.x-12+Math.random()*10;petPos[i*3+1]=0.5+Math.random()*3.5;petPos[i*3+2]=player.z-10+Math.random()*20;}
+for(let i=0;i<PET;i++) resetPetal(i);
+
+/* ==================== 碰撞 ==================== */
+function blocked(x,z){
+  const R=0.4;
+  for(const b of boxes) if(x>b.x1-R&&x<b.x2+R&&z>b.z1-R&&z<b.z2+R) return true;
+  for(const c of circles) if((x-c.x)**2+(z-c.z)**2<(c.r+R)**2) return true;
+  if(z<-44&&z>-66&&Math.abs(x)>1.15&&Math.abs(x)<1.9) return true;
+  if(!onBridge(x,z)&&inEll(x,z,LAKE,0.3)) return true;
+  if(inEll(x,z,POOL,0.3)) return true;
+  return false;
+}
+
+/* ==================== 音效 ==================== */
+const audio={ctx:null};
+function initAudio(){
+  try{
+    const ctx=new (window.AudioContext||window.webkitAudioContext)(); audio.ctx=ctx;
+    const master=ctx.createGain(); master.gain.value=0.9; master.connect(ctx.destination); audio.master=master;
+    const buf=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate); const d=buf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
+    const src=()=>{const s=ctx.createBufferSource(); s.buffer=buf; s.loop=true; s.start(0,Math.random()*2); return s;};
+    const wf=ctx.createGain(); wf.gain.value=0; wf.connect(master); audio.wf=wf;
+    const bp=ctx.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=2600; bp.Q.value=0.6; const g1=ctx.createGain(); g1.gain.value=0.55; src().connect(bp).connect(g1).connect(wf);
+    const lp=ctx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=420; const g2=ctx.createGain(); g2.gain.value=1.1; src().connect(lp).connect(g2).connect(wf);
+    const wind=ctx.createGain(); wind.gain.value=0; wind.connect(master); audio.wind=wind;
+    const lp2=ctx.createBiquadFilter(); lp2.type='lowpass'; lp2.frequency.value=650; lp2.Q.value=1.5; const wg=ctx.createGain(); wg.gain.value=0.5;
+    const lfo=ctx.createOscillator(); lfo.frequency.value=0.22; const lg=ctx.createGain(); lg.gain.value=0.35; lfo.connect(lg).connect(wg.gain); lfo.start();
+    src().connect(lp2).connect(wg).connect(wind);
+  }catch(e){console.warn(e);}
+}
+function tone(f,st,dur,type='sine',vol=0.2){const c=audio.ctx;if(!c)return;const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0.0001,st);g.gain.exponentialRampToValueAtTime(vol,st+0.02);g.gain.exponentialRampToValueAtTime(0.0001,st+dur);o.connect(g).connect(audio.master);o.start(st);o.stop(st+dur+0.05);}
+function sfx(k){const c=audio.ctx;if(!c)return;const t=c.currentTime;
+  if(k==='ok'){tone(660,t,0.18);tone(990,t+0.12,0.25);} else if(k==='bad'){tone(220,t,0.25,'square',0.08);}
+  else if(k==='win'){[523,659,784,1046].forEach((f,i)=>tone(f,t+i*0.12,0.3));} else if(k==='pop'){tone(880,t,0.1,'triangle',0.15);} }
+function chirp(vol){const c=audio.ctx;if(!c)return;const t0=c.currentTime,n=2+Math.floor(Math.random()*3),base=2200+Math.random()*1500;
+  for(let i=0;i<n;i++){const o=c.createOscillator(),g=c.createGain(),st=t0+i*0.13;o.frequency.setValueAtTime(base,st);o.frequency.exponentialRampToValueAtTime(base*1.4,st+0.08);g.gain.setValueAtTime(0.0001,st);g.gain.exponentialRampToValueAtTime(vol,st+0.02);g.gain.exponentialRampToValueAtTime(0.0001,st+0.1);o.connect(g).connect(audio.master);o.start(st);o.stop(st+0.12);}}
+let birdT=2;
+function speak(text){ if(!('speechSynthesis' in window)) {toast('此裝置不支援朗讀功能');return;} speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang='zh-HK'; const v=speechSynthesis.getVoices().find(v=>/zh[-_]HK|yue|Cantonese/i.test(v.lang+v.name)); if(v)u.voice=v; u.rate=0.9; speechSynthesis.speak(u); }
+
+/* ==================== UI ==================== */
+function openModal(html){ $('modalCard').innerHTML=html; $('modal').classList.remove('hidden'); state.modal=true; keys.clear(); joy.x=joy.y=0; $('modalCard').scrollTop=0; }
+function closeModal(){ $('modal').classList.add('hidden'); state.modal=false; if('speechSynthesis' in window) speechSynthesis.cancel(); }
+let toastT; function toast(html,ms=2800){const t=$('toast');t.innerHTML=html;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),ms);}
+let capT; function caption(html){const c=$('caption');c.innerHTML='📖 '+html;c.classList.add('show');clearTimeout(capT);capT=setTimeout(()=>c.classList.remove('show'),5000);}
+function noteTable(notes){return `<table class="note"><tr><th>次序</th><th>地點（行蹤）</th><th>景物</th><th>感受</th></tr>${notes.map(n=>`<tr><td><span class="c-seq">${n.seq}</span></td><td>${n.place}</td><td>${n.scene}</td><td>${n.feel}</td></tr>`).join('')}</table>`;}
+function renderHUD(){
+  $('hudDots').innerHTML=STATIONS.map((s,i)=>`<span class="dot ${i<state.idx||state.finished?'done':i===state.idx?'cur':''}" title="${s.name}">${i+1}</span>`).join('');
+  $('hudStars').textContent=`⭐ ${state.stars}`;
+  if(state.finished){$('hudStation').textContent='🎉 旅程完成！';$('hudGoal').innerHTML='你可以自由漫遊公園，點擊景物重温課文句子。';$('hudTasks').innerHTML='';return;}
+  const st=cur(); $('hudStation').textContent=`第${state.idx+1}站：${st.name}`;
+  if(state.phase==='tasks'){$('hudGoal').innerHTML='🔍 完成以下觀察任務：';$('hudTasks').innerHTML=st.tasks.map(t=>`<li class="${state.taskDone[t.id]?'done':''}">${state.taskDone[t.id]?'✅':'⬜'} ${t.text}</li>`).join('');}
+  else {$('hudGoal').innerHTML=st.goal;$('hudTasks').innerHTML='';}
+}
+function renderPassage(){
+  const cp=state.finished?-1:cur().para;
+  $('paras').innerHTML=PASSAGE.map((p,i)=>`<div class="para ${i===cp?'current':''}"><div class="pn"><span>第${i+1}段${i===cp?' 📍 你在這裏':''}</span><button class="mini" data-read="${i}">🔈 朗讀</button></div><div style="text-indent:2em">${paraHTML(i,state.marked)}</div></div>`).join('');
+  $('paras').querySelectorAll('[data-read]').forEach(b=>b.onclick=()=>speak(PASSAGE[+b.dataset.read]));
+}
+function renderNotes(){ $('notes').innerHTML=state.notes.length?noteTable(state.notes):'<p style="color:#999">（完成第一站後，這裏便會出現筆記。）</p>'; }
+function openPanel(tab){ $('panel').classList.add('open'); $('tabText').classList.toggle('hidden',tab!=='text'); $('tabNote').classList.toggle('hidden',tab!=='note'); $('tabBtnText').classList.toggle('on',tab==='text'); $('tabBtnNote').classList.toggle('on',tab==='note'); }
+$('btnText').onclick=()=>{ if($('panel').classList.contains('open')&&!$('tabText').classList.contains('hidden')) $('panel').classList.remove('open'); else openPanel('text'); };
+$('btnNote').onclick=()=>{ if($('panel').classList.contains('open')&&!$('tabNote').classList.contains('hidden')) $('panel').classList.remove('open'); else openPanel('note'); };
+$('tabBtnText').onclick=()=>openPanel('text'); $('tabBtnNote').onclick=()=>openPanel('note');
+$('closePanel').onclick=()=>$('panel').classList.remove('open');
+$('markToggle').onchange=e=>{state.marked=e.target.checked;renderPassage();};
+$('btnSound').onclick=()=>{state.muted=!state.muted; if(audio.master) audio.master.gain.value=state.muted?0:0.9; $('btnSound').textContent=state.muted?'🔇':'🔊';};
+$('btnHelp').onclick=()=>{ if(state.modal) return; openModal(`<h2>❓ 操作說明</h2><div class="info"><ul><li>電腦：<b>W A S D</b> 或 <b>方向鍵</b> 移動，<b>Shift</b> 跑步</li><li>按住滑鼠<b>拖曳</b>畫面轉換視角</li><li><b>點擊</b>景物進行觀察</li><li>平板：左下角搖桿移動，拖曳畫面轉視角，輕觸景物</li><li>跟着<b>黃色光柱</b>和右下角地圖上的 <b style="color:#d49b00">黃點</b> 前進</li></ul></div><div class="nav"><button class="btn1" id="cl">明白了</button></div>`); $('cl').onclick=closeModal; };
+
+/* ===== 站點流程 ===== */
+function openStation(){
+  const st=cur(); state.phase='intro'; sfx('pop');
+  openModal(`<span class="tag">第${state.idx+1}站</span><h2>📍 ${st.name}</h2><div class="narr">${st.narr}</div>
+  <div class="quote"><div class="qh"><span>📖 課文第${st.para+1}段</span><button class="mini" id="readBtn">🔈 朗讀</button></div><p class="para-in" style="text-indent:2em">${paraHTML(st.para,true)}</p><div class="legend small">${LEGEND}</div></div>
+  <div class="info"><h3>${st.info.t}</h3>${st.info.html}</div>
+  <div class="nav"><button class="btn1" id="goBtn">${st.type==='summary'?'開始總結挑戰 ▶':st.tasks.length?'開始觀察任務 ▶':'開始小測驗 ▶'}</button></div>`);
+  $('readBtn').onclick=()=>speak(PASSAGE[st.para]);
+  renderPassage();
+  $('goBtn').onclick=()=>{
+    if(st.type==='summary'){ runSummary(); return; }
+    closeModal();
+    if(st.tasks.length){ state.phase='tasks'; renderHUD(); toast('🔍 請完成左上角的觀察任務！'); } else startQuiz();
+  };
+}
+function completeTask(t){
+  if(state.taskDone[t.id]) return;
+  state.taskDone[t.id]=true; sfx('ok'); toast(`✅ 任務完成！`,1800); renderHUD();
+  const st=cur();
+  if(st.tasks.every(x=>state.taskDone[x.id])){ state.phase='quizwait'; $('progress').classList.add('hidden'); setTimeout(()=>{toast('👏 觀察任務全部完成！進入小測驗');startQuiz();},1600); }
+}
+function renderQuestion(el,q,onSolved){
+  el.innerHTML=`<div class="q">${q.q}</div><div class="opts"></div><div class="fb"></div>`;
+  const box=el.querySelector('.opts'), fb=el.querySelector('.fb'); let tried=false, solved=false;
+  shuffle(q.o.map((t,i)=>({t,ok:i===0}))).forEach((op,i)=>{
+    const b=document.createElement('button'); b.className='opt'; b.innerHTML=`<b>${'ABCD'[i]}.</b> ${op.t}`;
+    b.onclick=()=>{ if(solved||b.disabled) return;
+      if(op.ok){ solved=true; b.classList.add('correct'); const first=!tried; if(first) state.stars++; renderHUD(); fb.innerHTML=`<div class="good">${first?'⭐ 答對了！獲得一粒星！':'✔ 答對了！'}</div>${q.e?`<div class="exp">💡 ${q.e}</div>`:''}`; sfx('ok'); onSolved(first); }
+      else { tried=true; b.classList.add('wrong'); b.disabled=true; fb.innerHTML=`<div class="bad">✘ 再想想！${q.h?'提示：'+q.h:'可參考課文再試一次。'}</div>`; sfx('bad'); } };
+    box.appendChild(b);
+  });
+}
+function startQuiz(){
+  const st=cur(); state.phase='quiz'; let qi=0;
+  const show=()=>{
+    openModal(`<span class="tag">第${state.idx+1}站 · ${st.name} · 小測驗 ${qi+1}/${st.quiz.length}</span>
+    <details class="ref" ${innerWidth>700?'open':''}><summary>📖 參考課文第${st.para+1}段</summary><p class="para-in" style="text-indent:2em">${paraHTML(st.para,true)}</p></details>
+    <div id="qbox"></div><div class="nav" id="qnav"></div>`);
+    renderQuestion($('qbox'),st.quiz[qi],()=>{ $('qnav').innerHTML=`<button class="btn1" id="qnext">${qi<st.quiz.length-1?'下一題 ▶':'完成本站 ✔'}</button>`; $('qnext').onclick=()=>{qi++; if(qi<st.quiz.length) show(); else stationComplete();}; });
+  };
+  show();
+}
+function stationComplete(){
+  const st=cur(); state.notes.push(st.note); renderNotes(); sfx('win');
+  openModal(`<div class="center"><div class="bigicon">🎉</div><h2>完成第${state.idx+1}站：${st.name}</h2><p>你的「📒 遊記筆記」更新了：</p>${noteTable([st.note])}<div class="learned">${st.learned}</div><button class="btn1" id="goon">繼續旅程 ▶</button></div>`);
+  $('goon').onclick=()=>{closeModal();advance();};
+}
+function advance(){
+  state.idx++; state.phase='approach'; state.taskDone={}; state.prog={};
+  placeBeacon(); renderHUD(); renderPassage();
+  toast(`➡️ 下一站：<b>${cur().name}</b><br><small>${cur().goal}</small>`,4500);
+}
+
+/* ===== 總結挑戰 ===== */
+function runSummary(){
+  let step=0; const steps=[stepOrder,stepTable,stepMCQ,stepWrite];
+  const next=()=>{ if(step<steps.length) steps[step++](); else finishGame(); };
+  next();
+  function stepOrder(){
+    const correct=['公園入口','步道','拱橋','瀑布的側面','岩洞','出口小路'];
+    let pool=shuffle(correct.slice()), ans=[], tries=0, done=false;
+    openModal(`<span class="tag">總結挑戰 1/4</span><h2>🧩 排列遊覽次序（行蹤）</h2><p style="font-size:17px;line-height:1.7">步移法要按<b>遊覽的先後次序</b>來寫。請按作者的行蹤，<b>依次點擊</b>下面的地點：</p><div class="seqAns" id="sa"></div><div class="seqPool" id="sp"></div><div class="fb" id="sfb"></div><div class="nav" id="snav"><button class="btn2" id="sreset">重設</button><button class="btn1" id="schk">檢查答案</button></div>`);
+    const draw=(marks)=>{
+      $('sa').innerHTML=ans.map((p,i)=>`<button class="chip on ${marks?(marks[i]?'ok':'no'):''}" data-i="${i}">${i+1}. ${p}</button>`).join('')+(ans.length<6?'<span class="slot">← 依次點擊下面的地點</span>':'');
+      $('sp').innerHTML=pool.map((p,i)=>`<button class="chip" data-i="${i}">${p}</button>`).join('');
+      $('sp').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{if(done)return;ans.push(pool.splice(+b.dataset.i,1)[0]);sfx('pop');draw();});
+      $('sa').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{if(done)return;pool.push(ans.splice(+b.dataset.i,1)[0]);draw();});
+    };
+    draw();
+    $('sreset').onclick=()=>{if(done)return;pool=shuffle(correct.slice());ans=[];draw();$('sfb').innerHTML='';};
+    $('schk').onclick=()=>{
+      if(done) return;
+      if(ans.length<6){$('sfb').innerHTML='<div class="bad">請先排列全部六個地點。</div>';return;}
+      const marks=ans.map((p,i)=>p===correct[i]); draw(marks);
+      if(marks.every(Boolean)){ done=true; if(tries===0) state.stars++; renderHUD(); sfx('ok');
+        $('sfb').innerHTML=`<div class="good">${tries===0?'⭐ ':''}完全正確！</div><div class="exp">💡 作者的行蹤：公園入口 →（首先）步道 →（接着）拱橋 →（然後）瀑布的側面 → 岩洞 →（最後）走出岩洞的小路。</div>`;
+        $('snav').innerHTML='<button class="btn1" id="sn">下一關 ▶</button>'; $('sn').onclick=next; }
+      else { tries++; sfx('bad'); $('sfb').innerHTML='<div class="bad">紅色的位置不正確，按「重設」或點擊已選的地點把它放回去，再試一次。可打開「📒 筆記」參考。</div>'; }
+    };
+  }
+  function stepTable(){
+    const rows=[['步道','石磚、大樹、花朵','首先','環境十分優美'],['拱橋','倒影、錦鯉、烏龜','接着','十分有趣'],['瀑布側面、岩洞','流水聲、水花、像透明的布的瀑布','然後','十分壯觀，令我歎為觀止'],['走出岩洞後的小路','清風、花香','最後','心曠神怡']];
+    const so=shuffle(rows.map(r=>r[2])), fo=shuffle(rows.map(r=>r[3])); let tries=0, done=false;
+    const sel=(id,opts)=>`<select id="${id}"><option value="">請選擇</option>${opts.map(o=>`<option>${o}</option>`).join('')}</select>`;
+    openModal(`<span class="tag">總結挑戰 2/4</span><h2>📋 步移法結構表</h2><p style="font-size:17px;line-height:1.7">每到一個地點，作者都寫了<span class="c-place">行蹤</span>、<span class="c-scene">景物</span>和<span class="c-feel">感受</span>。請選出正確的<span class="c-seq">次序詞</span>和<span class="c-feel">感受</span>：</p>
+    <table class="fill"><tr><th>次序詞</th><th>地點（行蹤）</th><th>景物</th><th>感受</th></tr>${rows.map((r,i)=>`<tr><td>${sel('sq'+i,so)}</td><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${sel('sf'+i,fo)}</td></tr>`).join('')}</table>
+    <div class="fb" id="tfb"></div><div class="nav" id="tnav"><button class="btn1" id="tchk">檢查答案</button></div>`);
+    $('tchk').onclick=()=>{
+      if(done) return; let all=true;
+      rows.forEach((r,i)=>{const a=$('sq'+i),b=$('sf'+i);const oa=a.value===r[2],ob=b.value===r[3];a.className=oa?'ok':'no';b.className=ob?'ok':'no';if(!oa||!ob)all=false;});
+      if(all){ done=true; if(tries===0) state.stars++; renderHUD(); sfx('ok'); $('tfb').innerHTML=`<div class="good">${tries===0?'⭐ ':''}全部正確！</div><div class="exp">💡 「行蹤 + 景物 + 感受」，再用次序詞串連，就是步移法的基本結構。</div>`; $('tnav').innerHTML='<button class="btn1" id="tn">下一關 ▶</button>'; $('tn').onclick=next; }
+      else { tries++; sfx('bad'); $('tfb').innerHTML='<div class="bad">紅框的答案不正確，請再試一次。</div>'+(tries>=2?'<button class="btn2" id="tshow" style="margin-top:6px">顯示答案</button>':''); if($('tshow')) $('tshow').onclick=()=>{rows.forEach((r,i)=>{$('sq'+i).value=r[2];$('sf'+i).value=r[3];});$('tchk').click();}; }
+    };
+  }
+  function stepMCQ(){
+    let qi=0;
+    const show=()=>{ openModal(`<span class="tag">總結挑戰 3/4 · 問題 ${qi+1}/${SUMMARY_MCQ.length}</span><h2>🧠 步移法知多少</h2><div id="qbox"></div><div class="nav" id="qnav"></div>`);
+      renderQuestion($('qbox'),SUMMARY_MCQ[qi],()=>{ $('qnav').innerHTML=`<button class="btn1" id="qnext">${qi<SUMMARY_MCQ.length-1?'下一題 ▶':'下一關 ▶'}</button>`; $('qnext').onclick=()=>{qi++; if(qi<SUMMARY_MCQ.length) show(); else next();}; }); };
+    show();
+  }
+  function stepWrite(){
+    openModal(`<span class="tag">總結挑戰 4/4</span><h2>✏️ 小作家：試用步移法寫一段</h2>
+    <div class="info">試運用<b>步移法</b>，介紹<b>你的學校</b>（或你去過的地方）。記得寫出：<span class="c-seq">次序詞</span>、<span class="c-place">行蹤</span>、<span class="c-scene">景物</span>和<span class="c-feel">感受</span>！<br>
+    <small>例：首先，我走進學校的大門，看見……，我覺得……。接着，我來到……。然後……。最後……</small></div>
+    <textarea id="essay" placeholder="首先，我走進……">${state.essay}</textarea>
+    <div style="text-align:right;color:#888" id="wc">0 字</div>
+    <div class="nav"><button class="btn2" id="wskip">略過</button><button class="btn1" id="wdone">完成旅程 🏁</button></div>`);
+    const ta=$('essay'); ta.addEventListener('keydown',e=>e.stopPropagation());
+    ta.oninput=()=>{$('wc').textContent=ta.value.replace(/\s/g,'').length+' 字';};
+    $('wskip').onclick=()=>{state.essay='';next();};
+    $('wdone').onclick=()=>{state.essay=ta.value.trim();next();};
+  }
+}
+function finishGame(){
+  state.finished=true; state.notes.push(cur().note); renderNotes(); placeBeacon(); renderHUD(); renderPassage(); sfx('win');
+  const secs=Math.round((performance.now()-state.startTime)/1000), mm=Math.floor(secs/60), ss=String(secs%60).padStart(2,'0');
+  const flow=[['入口','十分期待'],['首先·步道','環境十分優美'],['接着·拱橋','十分有趣'],['然後·瀑布側面','沙沙、嘩啦嘩啦'],['岩洞','歎為觀止'],['最後·小路','心曠神怡'],['出口','依依不捨']];
+  const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  openModal(`<div class="cert"><div class="bigicon">🏅</div><h1>步移法小專家</h1><div class="nm">${esc(state.name||'同學')}</div>
+  <p style="font-size:17px">成功完成「遊香港公園」步移法大冒險！</p>
+  <p style="font-size:22px;margin:8px 0">⭐ ${state.stars} / ${MAX_STARS}　　⏱️ ${mm}分${ss}秒</p>
+  <div class="flow">${flow.map((f,i)=>`<div class="fbx"><b>${f[0]}</b><br><span class="c-feel">${f[1]}</span></div>${i<flow.length-1?'<span class="ar">→</span>':''}`).join('')}</div>
+  <p style="line-height:1.8">步移法 = <span class="c-seq">次序詞</span> + <span class="c-place">行蹤</span> + <span class="c-scene">景物</span> + <span class="c-feel">感受</span>　（移步換景）</p>
+  ${state.essay?`<div style="text-align:left;background:#fff;border-radius:10px;padding:10px;margin-top:10px"><b>✏️ 我的步移法小段落：</b><p style="white-space:pre-wrap;line-height:1.9">${esc(state.essay)}</p></div>`:''}</div>
+  <div class="nav"><button class="btn2" id="fprint">🖨️ 列印</button><button class="btn2" id="frestart">🔄 重新開始</button><button class="btn1" id="froam">🚶 自由漫遊</button></div>`);
+  $('fprint').onclick=()=>window.print(); $('frestart').onclick=()=>location.reload(); $('froam').onclick=()=>{closeModal();toast('自由漫遊：點擊景物可重温課文句子');};
+}
+
+/* ==================== 點擊互動 ==================== */
+const raycaster=new THREE.Raycaster(), ndc=new THREE.Vector2();
+function pick(cx,cy){
+  ndc.set(cx/innerWidth*2-1,-(cy/innerHeight)*2+1); raycaster.setFromCamera(ndc,camera);
+  const hits=raycaster.intersectObjects(interact,true);
+  for(const h of hits){ if(h.distance>40) return null; let o=h.object; while(o&&!o.userData.tag) o=o.parent; return o?o.userData.tag:null; }
+  return null;
+}
+function clickAt(cx,cy){
+  const tag=pick(cx,cy); if(!tag) return;
+  if(!state.finished&&state.phase==='tasks'){
+    const t=cur().tasks.find(t=>t.type==='click'&&t.tag===tag&&!state.taskDone[t.id]);
+    if(t){ if(t.cond&&!t.cond()){toast('換個位置再試試！');} else completeTask(t); }
+  }
+  const c=CAPTIONS[tag]; if(c) caption(typeof c==='function'?c():c);
+}
+
+/* ==================== 操作 ==================== */
+const keys=new Set();
+addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA') return;
+  keys.add(e.code);
+  if(state.teacher&&state.started&&!state.modal){
+    const n=parseInt(e.key); if(n>=1&&n<=7){const s=STATIONS[n-1];player.x=s.pos[0];player.z=s.pos[1]+(n===1?2:0);}
+    if(e.code==='KeyN'&&!state.finished){ const st=cur(); if(st.type==='summary'){openStation();} else {state.notes.push(st.note);renderNotes();advance();} }
+  }
+});
+addEventListener('keyup',e=>keys.delete(e.code));
+const cv=renderer.domElement; let look=null, hoverT=0;
+cv.addEventListener('pointerdown',e=>{ if(!state.started||look) return; look={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),moved:0}; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointermove',e=>{
+  if(look&&e.pointerId===look.id){ const dx=e.clientX-look.x,dy=e.clientY-look.y; look.x=e.clientX; look.y=e.clientY; look.moved+=Math.abs(dx)+Math.abs(dy); const s=e.pointerType==='touch'?0.006:0.0045; player.yaw-=dx*s; player.pitch=clamp(player.pitch-dy*s,-1.35,1.2); }
+  else if(e.pointerType==='mouse'&&state.started&&performance.now()-hoverT>120){ hoverT=performance.now(); cv.style.cursor=pick(e.clientX,e.clientY)?'pointer':'grab'; }
+});
+const endLook=e=>{ if(!look||e.pointerId!==look.id) return; if(look.moved<8&&performance.now()-look.t<600) clickAt(e.clientX,e.clientY); look=null; };
+cv.addEventListener('pointerup',endLook); cv.addEventListener('pointercancel',()=>look=null);
+const joy={x:0,y:0,id:null};
+{ const J=$('joy'),K=$('knob');
+  const setK=(e)=>{const r=J.getBoundingClientRect();let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);const d=Math.hypot(dx,dy),m=50;if(d>m){dx*=m/d;dy*=m/d;}joy.x=dx/m;joy.y=dy/m;K.style.left=(40+dx)+'px';K.style.top=(40+dy)+'px';};
+  J.addEventListener('pointerdown',e=>{joy.id=e.pointerId;J.setPointerCapture(e.pointerId);setK(e);e.preventDefault();});
+  J.addEventListener('pointermove',e=>{if(e.pointerId===joy.id)setK(e);});
+  const rel=e=>{if(e.pointerId!==joy.id)return;joy.id=null;joy.x=joy.y=0;K.style.left='40px';K.style.top='40px';};
+  J.addEventListener('pointerup',rel); J.addEventListener('pointercancel',rel); }
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+
+/* ==================== 小地圖 ==================== */
+const mm=$('minimap'), mctx=mm.getContext('2d'), MW=mm.width, MH=mm.height;
+const MB={x0:-40,x1:74,z0:-114,z1:22};
+const msc=Math.min(MW/(MB.x1-MB.x0),MH/(MB.z1-MB.z0)), mox=(MW-(MB.x1-MB.x0)*msc)/2, moy=(MH-(MB.z1-MB.z0)*msc)/2;
+const MX=x=>mox+(x-MB.x0)*msc, MY=z=>moy+(z-MB.z0)*msc;
+const mmBase=document.createElement('canvas'); mmBase.width=MW; mmBase.height=MH;
+{ const b=mmBase.getContext('2d');
+  b.fillStyle='#8cc56a'; b.fillRect(MX(-37),MY(-112),108*msc,132*msc);
+  b.lineCap='round'; b.lineJoin='round'; b.strokeStyle='#e3cfa3';
+  for(const p of Object.values(PATHS)){b.lineWidth=Math.max(2.5,p.w*msc);b.beginPath();p.pts.forEach(([x,z],i)=>i?b.lineTo(MX(x),MY(z)):b.moveTo(MX(x),MY(z)));b.stroke();}
+  b.fillStyle='#4aa3d8'; b.beginPath(); b.ellipse(MX(0),MY(-55),26*msc,9*msc,0,0,7); b.fill();
+  b.beginPath(); b.ellipse(MX(24),MY(-89),5*msc,2.4*msc,0,0,7); b.fill();
+  b.strokeStyle='#eee'; b.lineWidth=3; b.beginPath(); b.moveTo(MX(0),MY(-44)); b.lineTo(MX(0),MY(-66)); b.stroke();
+  b.fillStyle='#7a6e60'; b.fillRect(MX(8),MY(-106),32*msc,14*msc);
+  b.fillStyle='#3d352d'; b.fillRect(MX(8),MY(-98),32*msc,3*msc); b.fillRect(MX(18),MY(-100),12*msc,7*msc);
+  b.strokeStyle='#fff'; b.lineWidth=2; b.beginPath(); b.moveTo(MX(20),MY(-91.6)); b.lineTo(MX(28),MY(-91.6)); b.stroke();
+  b.fillStyle='#2d5a2a'; [[-37,-4.5,3],[4.5,71,3],[41,52.5,-74],[59.5,71,-74]].forEach(([a,c,z])=>b.fillRect(MX(a),MY(z)-1,(c-a)*msc,2));
+  b.fillStyle='#333'; b.font='bold 10px sans-serif'; b.fillText('入口',MX(4),MY(10)); b.fillText('出口',MX(58),MY(-70)); }
+function drawMinimap(t){
+  mctx.clearRect(0,0,MW,MH); mctx.drawImage(mmBase,0,0);
+  STATIONS.forEach((s,i)=>{const x=MX(s.pos[0]),y=MY(s.pos[1]);const done=state.finished||i<state.idx,curS=!state.finished&&i===state.idx;
+    mctx.beginPath(); mctx.arc(x,y,curS?6+Math.sin(t*5)*1.5:5,0,7); mctx.fillStyle=done?'#4caf50':curS?'#ffc400':'#bbb'; mctx.fill(); mctx.strokeStyle='#fff'; mctx.lineWidth=1.5; mctx.stroke();
+    mctx.fillStyle=curS?'#5a3d00':'#fff'; mctx.font='bold 8px sans-serif'; mctx.textAlign='center'; mctx.textBaseline='middle'; mctx.fillText(i+1,x,y+0.5);});
+  const px=MX(player.x),py=MY(player.z),fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw);
+  mctx.save(); mctx.translate(px,py); mctx.rotate(Math.atan2(fz,fx)+Math.PI/2);
+  mctx.beginPath(); mctx.moveTo(0,-8); mctx.lineTo(5,5); mctx.lineTo(0,2); mctx.lineTo(-5,5); mctx.closePath(); mctx.fillStyle='#e53935'; mctx.fill(); mctx.strokeStyle='#fff'; mctx.lineWidth=1.5; mctx.stroke(); mctx.restore();
+}
+
+/* ==================== 主迴圈 ==================== */
+const clock=new THREE.Clock(); let T=0;
+function update(dt){
+  T+=dt;
+  if(state.started&&!state.modal){
+    let f=0,s=0;
+    if(keys.has('KeyW')||keys.has('ArrowUp'))f+=1; if(keys.has('KeyS')||keys.has('ArrowDown'))f-=1;
+    if(keys.has('KeyA'))s-=1; if(keys.has('KeyD'))s+=1;
+    if(keys.has('ArrowLeft'))player.yaw+=1.9*dt; if(keys.has('ArrowRight'))player.yaw-=1.9*dt;
+    f+=-joy.y; s+=joy.x;
+    const len=Math.hypot(f,s); if(len>1){f/=len;s/=len;}
+    const sp=(keys.has('ShiftLeft')||keys.has('ShiftRight'))?9:5;
+    const dx=(-Math.sin(player.yaw)*f+Math.cos(player.yaw)*s)*sp*dt, dz=(-Math.cos(player.yaw)*f-Math.sin(player.yaw)*s)*sp*dt;
+    if(!blocked(player.x+dx,player.z)) player.x+=dx;
+    if(!blocked(player.x,player.z+dz)) player.z+=dz;
+    if(len>0.1) player.bob+=dt*sp*1.8;
+  }
+  const ty=1.6+groundY(player.x,player.z); player.y+=(ty-player.y)*Math.min(1,dt*10);
+  camera.position.set(player.x,player.y+Math.sin(player.bob)*0.04,player.z);
+  camera.rotation.set(player.pitch,player.yaw,0);
+
+  // 動畫
+  for(const k of kois){const a=k.ph+T*k.sp; k.g.position.set(k.cx+Math.cos(a)*k.rx,-0.68+0.04*Math.sin(T*2+k.ph),k.cz+Math.sin(a)*k.rz); k.g.rotation.y=Math.atan2(-Math.sin(a)*k.rx*k.sp,Math.cos(a)*k.rz*k.sp); k.tl.rotation.y=Math.sin(T*9+k.ph)*0.45;}
+  for(const tt of turtles){tt.head.position.z=0.6+0.06*Math.sin(T*0.7+tt.ph); tt.head.position.y=0.09+0.03*Math.sin(T*0.4+tt.ph);}
+  wfTex.offset.y+=dt*1.4; wfTex2.offset.y+=dt*2.1; rippleTex.offset.x+=dt*0.02; rippleTex.offset.y+=dt*0.01;
+  for(let i=0;i<SPL;i++){splVel[i*3+1]-=9.8*dt; splPos[i*3]+=splVel[i*3]*dt; splPos[i*3+1]+=splVel[i*3+1]*dt; splPos[i*3+2]+=splVel[i*3+2]*dt; if(splPos[i*3+1]<-0.2) resetSplash(i);}
+  splGeo.attributes.position.needsUpdate=true;
+  const dia=beacon.getObjectByName('dia'); dia.rotation.y+=dt*2; dia.position.y=3.2+Math.sin(T*3)*0.25;
+  const inExit=player.x>40;
+  petals.visible=inExit;
+  if(inExit){for(let i=0;i<PET;i++){petPos[i*3]+=(2.2+Math.sin(T+i))*dt; petPos[i*3+1]+=(Math.sin(T*2+i)*0.4-0.25)*dt; petPos[i*3+2]+=Math.cos(T+i*0.7)*0.6*dt; if(petPos[i*3+1]<0.1||Math.abs(petPos[i*3]-player.x)>13||Math.abs(petPos[i*3+2]-player.z)>13) resetPetal(i);} petGeo.attributes.position.needsUpdate=true;}
+
+  // 站點觸發
+  if(state.started&&!state.modal&&!state.finished&&state.phase==='approach'){const st=cur(); if(Math.hypot(player.x-st.pos[0],player.z-st.pos[1])<st.r) openStation();}
+  // 任務（停留／觀看）
+  let showP=null;
+  if(state.started&&!state.modal&&!state.finished&&state.phase==='tasks'){
+    const st=cur();
+    for(const t of st.tasks){ if(state.taskDone[t.id]||t.type==='click') continue;
+      let ok=false; if(t.type==='stay') ok=Math.hypot(player.x-st.pos[0],player.z-st.pos[1])<st.r+2.5; if(t.type==='look') ok=t.check();
+      if(ok){ state.prog[t.id]=(state.prog[t.id]||0)+dt; showP=[t,state.prog[t.id]/t.sec]; if(state.prog[t.id]>=t.sec){completeTask(t);showP=null;} break; } }
+  }
+  if(showP){$('progress').classList.remove('hidden');$('progLabel').innerHTML=showP[0].text;$('progFill').style.width=Math.min(100,showP[1]*100)+'%';} else $('progress').classList.add('hidden');
+  if(state.started&&!state.finished){const st=cur(); $('hudDist').textContent=state.phase==='approach'?`📏 距離「${st.name}」約 ${Math.round(Math.hypot(player.x-st.pos[0],player.z-st.pos[1]))} 米`:'';} else $('hudDist').textContent='';
+
+  // 聲音
+  if(audio.ctx){ const now=audio.ctx.currentTime; const d=Math.hypot(player.x-24,player.z-91);
+    let v=clamp(1-d/40,0,1); v=v*v*1.1; if(inCave(player.x,player.z)) v=1.3;
+    audio.wf.gain.setTargetAtTime(v,now,0.15); audio.wind.gain.setTargetAtTime(inExit?0.9:0.05,now,0.4);
+    birdT-=dt; if(birdT<0){birdT=2+Math.random()*4; if(!inCave(player.x,player.z)&&state.started) chirp(0.05);} }
+  if(state.started) drawMinimap(T);
+}
+function loop(){ const dt=Math.min(clock.getDelta(),0.05); update(dt); renderer.render(scene,camera); requestAnimationFrame(loop); }
+camera.position.set(player.x,player.y,player.z); loop();
+
+/* ==================== 開始 ==================== */
+const isTouch=('ontouchstart' in window)||navigator.maxTouchPoints>0;
+$('startBtn').disabled=false; $('startBtn').textContent='開始遊覽 ▶';
+$('startBtn').onclick=()=>{
+  state.name=$('nameInput').value.trim(); state.teacher=$('teacherMode').checked;
+  initAudio(); if(audio.ctx&&audio.ctx.state==='suspended') audio.ctx.resume();
+  $('start').classList.add('hidden'); ['hud','topbtns','minimap'].forEach(id=>$(id).classList.remove('hidden'));
+  if(isTouch) $('joy').classList.remove('hidden');
+  state.started=true; state.startTime=performance.now();
+  placeBeacon(); renderHUD(); renderPassage(); renderNotes();
+  toast(`歡迎${state.name?'，'+state.name:''}！🚇 你剛從金鐘站步行十五分鐘來到香港公園。<br>跟着<b style="color:#ffd23b">黃色光柱</b>走到公園入口吧！`,5000);
+};
+</script>
+</body>
+</html>
