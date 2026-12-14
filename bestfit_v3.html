@@ -1,0 +1,1996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<title>Best Fit Line Lab · China Aerospace</title>
+<style>
+  :root{
+    --navy:#0f2a4a; --primary:#1f5fbf; --primary-d:#174a96; --primary-l:#e8f0fb;
+    --accent:#e07a1f; --accent-l:#fdf3e8; --purple:#7a3db8; --purple-l:#f3ecfb;
+    --green:#1d8a5a; --green-l:#e7f6ee; --red:#c0392b; --red-l:#fcecea;
+    --bg:#f2f4f8; --card:#ffffff; --line:#dfe4ec; --text:#1b2533; --muted:#5d6b7e;
+    --radius:14px; --shadow:0 1px 2px rgba(16,32,64,.06),0 6px 18px rgba(16,32,64,.06);
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--text);line-height:1.5;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    -webkit-tap-highlight-color:transparent;padding-bottom:env(safe-area-inset-bottom)}
+  .topbar{background:linear-gradient(135deg,#0f2a4a 0%,#1d4a86 100%);color:#fff;padding:16px 20px;padding-top:calc(16px + env(safe-area-inset-top))}
+  .topbar-inner{max-width:1280px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:14px}
+  .logo{width:46px;height:46px;border-radius:12px;background:rgba(255,255,255,.14);display:grid;place-items:center;flex:none}
+  h1{font-size:22px;margin:0;font-weight:700}
+  .sub{font-size:14px;opacity:.85}
+  .top-actions{display:flex;gap:8px}
+  .btn-ghost{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.3);text-decoration:none}
+
+  .home{max-width:1100px;margin:20px auto 30px;padding:0 16px}
+  .hero{position:relative;overflow:hidden;border-radius:18px;padding:30px 28px;color:#fff;
+        background:radial-gradient(1200px 300px at 85% 120%,rgba(255,170,80,.35),transparent 60%),linear-gradient(160deg,#071427 0%,#12305a 55%,#1f4f93 100%)}
+  .hero h2{font-size:30px;margin:0 0 8px}
+  .hero p{margin:0;max-width:640px;opacity:.9;font-size:16px}
+  .hero .stars{position:absolute;inset:0;pointer-events:none;opacity:.6;
+     background-image:radial-gradient(1px 1px at 20% 30%,#fff,transparent),radial-gradient(1px 1px at 70% 20%,#fff,transparent),radial-gradient(1.5px 1.5px at 40% 70%,#fff,transparent),radial-gradient(1px 1px at 85% 55%,#fff,transparent),radial-gradient(1px 1px at 55% 40%,#fff,transparent),radial-gradient(1px 1px at 10% 80%,#fff,transparent)}
+  .choice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:16px}
+  .choice{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:22px;display:flex;flex-direction:column}
+  .choice .tag{align-self:flex-start;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:999px;background:var(--primary-l);color:var(--primary)}
+  .choice.b .tag{background:var(--accent-l);color:#a2560f}
+  .choice h3{font-size:21px;margin:10px 0 6px}
+  .choice p{margin:0 0 10px;color:#344154}
+  .choice ul{margin:0 0 16px;padding-left:20px;color:#344154}
+  .choice li{margin:3px 0}
+  .choice .btn{margin-top:auto;text-decoration:none}
+  .fact{margin-top:16px;background:#fff;border:1px solid var(--line);border-left:5px solid #c8102e;border-radius:12px;padding:14px 16px;color:#344154}
+
+  .page-title{max-width:1280px;margin:16px auto 0;padding:0 16px}
+  .page-title h2{margin:0;font-size:20px}
+  .page-title p{margin:2px 0 0;color:var(--muted)}
+  .steps{max-width:1280px;margin:12px auto 0;padding:0 16px;display:flex;gap:10px}
+  .step{flex:1;display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--muted);font-size:14px;font-weight:600;min-width:0}
+  .step .num{width:30px;height:30px;border-radius:50%;background:#e9edf3;display:grid;place-items:center;font-weight:700;flex:none}
+  .step span.txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .step.active{border-color:var(--primary);color:var(--text);box-shadow:0 0 0 3px var(--primary-l)}
+  .step.active .num{background:var(--primary);color:#fff}
+  .step.done{color:var(--text)} .step.done .num{background:var(--green);color:#fff}
+
+  .layout{max-width:1280px;margin:16px auto 24px;padding:0 16px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr);grid-template-areas:"data" "graph" "s2" "s3" "s4"}
+  .area-data{grid-area:data}.area-graph{grid-area:graph}.area-s2{grid-area:s2}.area-s3{grid-area:s3}.area-s4{grid-area:s4}
+  @media (min-width:960px){
+    .layout{grid-template-columns:minmax(350px,440px) minmax(0,1fr);grid-template-areas:"data graph" "s2 graph" "s3 graph" "s4 graph";align-items:start}
+    .area-graph{position:-webkit-sticky;position:sticky;top:16px;align-self:start}
+  }
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+  .card h2{font-size:18px;margin:0 0 6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .badge{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--primary);background:var(--primary-l);padding:3px 9px;border-radius:999px}
+  .badge.orange{color:#a2560f;background:var(--accent-l)}
+  .badge.green{color:var(--green);background:var(--green-l)}
+  .card p{margin:6px 0 12px;color:#344154}
+  .muted{color:var(--muted);font-size:14px}
+
+  label.lbl{display:block;font-size:14px;font-weight:600;margin-bottom:6px;color:#2b3747}
+  .input,select.input,textarea.input{width:100%;font-size:17px;padding:11px 12px;border:1px solid #cdd5e0;border-radius:10px;background:#fbfcfe;color:var(--text);font-family:inherit;-webkit-appearance:none;appearance:none}
+  textarea.input{min-height:76px;resize:vertical}
+  select.input{background-image:linear-gradient(45deg,transparent 50%,#5d6b7e 50%),linear-gradient(135deg,#5d6b7e 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 12px) 50%;background-size:6px 6px;background-repeat:no-repeat;padding-right:34px}
+  .input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-l);background:#fff}
+  .input:disabled{background:#f1f3f6;color:#6b7686}
+  .row{display:flex;gap:12px;flex-wrap:wrap}
+  .row>.field{flex:1;min-width:140px}
+  .field{margin-bottom:12px}
+  .btn{-webkit-appearance:none;appearance:none;border:0;border-radius:10px;padding:11px 18px;font-size:16px;font-weight:600;min-height:46px;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;gap:8px;touch-action:manipulation;text-decoration:none}
+  .btn-primary{background:var(--primary);color:#fff}.btn-primary:active{background:var(--primary-d)}
+  .btn-accent{background:var(--accent);color:#fff}
+  .btn-secondary{background:#fff;border:1px solid #cdd5e0;color:var(--text)}.btn-secondary:active{background:#f1f4f8}
+  .btn-big{font-size:18px;padding:14px 22px;min-height:54px}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+
+  .table-wrap{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:6px}
+  table.data{width:100%;border-collapse:collapse}
+  table.data th{background:#f6f8fb;font-size:13px;color:var(--muted);text-align:left;padding:10px 8px;font-weight:700;border-bottom:1px solid var(--line)}
+  table.data td{padding:6px 8px;border-bottom:1px solid #eef1f5}
+  table.data tr:last-child td{border-bottom:0}
+  td.idx{width:34px;color:var(--muted);font-size:14px;text-align:center}
+  td.del{width:52px;text-align:right}
+  td.empty-row{color:var(--muted);text-align:center;padding:18px 8px;font-size:14px}
+  input.cell{width:100%;font-size:17px;padding:10px 12px;border:1px solid #cdd5e0;border-radius:9px;background:#fbfcfe;font-family:inherit;-webkit-appearance:none}
+  input.cell:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-l);background:#fff}
+  input.cell.invalid{border-color:var(--red);background:var(--red-l)}
+  .icon-btn{width:42px;height:42px;border-radius:10px;border:1px solid var(--line);background:#fff;color:#8a96a6;font-size:22px;line-height:1;cursor:pointer;touch-action:manipulation}
+  .icon-btn:active{background:var(--red-l);color:var(--red)}
+  .status{font-size:14px;margin-top:10px;color:var(--muted)}
+  .status b{color:var(--text)} .status .warn{color:var(--red)}
+
+  .lock{background:#f7f9fc;border:1px dashed #c3cedd;border-radius:12px;padding:14px;margin-top:8px}
+  .lock-row{display:flex;gap:10px;align-items:stretch}
+  .lock-row .input{flex:1;min-width:0;letter-spacing:.2em}
+  .lock-title{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;margin-bottom:8px}
+  .msg{font-size:14px;margin-top:8px;min-height:1.2em}
+  .msg.error{color:var(--red)} .msg.ok{color:var(--green)}
+  .shake{animation:shake .38s}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+  .success{display:flex;align-items:center;gap:8px;background:var(--green-l);color:var(--green);font-weight:700;border-radius:10px;padding:10px 12px;margin:6px 0 12px}
+  .think{background:var(--accent-l);border-left:4px solid var(--accent);border-radius:10px;padding:12px 14px;margin-top:12px}
+  .think h3{margin:0 0 6px;font-size:15px;color:#8a4a0f}
+  .think ol{margin:0;padding-left:20px} .think li{margin:8px 0}
+  .think textarea.input{margin-top:6px;min-height:58px;font-size:15px;background:#fff;padding:9px 10px}
+  .info{background:var(--primary-l);border-left:4px solid var(--primary);border-radius:10px;padding:12px 14px;margin-top:12px}
+  .info h3{margin:0 0 6px;font-size:15px;color:var(--primary-d)}
+  .info ul{margin:0;padding-left:20px} .info li{margin:3px 0}
+  .info.phys{background:#eef7f1;border-left-color:var(--green)} .info.phys h3{color:var(--green)}
+  .locked-placeholder{display:flex;align-items:center;gap:12px;color:var(--muted);background:#f7f9fc;border-radius:12px;padding:16px;border:1px dashed #c3cedd}
+  .task{background:var(--navy);color:#fff;border-radius:12px;padding:12px 14px;margin:4px 0 12px;font-size:16px;display:flex;gap:10px}
+  .task b{color:#ffd28a}
+
+  .graph-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+  .legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;color:var(--muted);margin-top:4px}
+  .key{display:inline-flex;align-items:center;gap:7px}
+  .sw-dot{width:11px;height:11px;border-radius:50%;background:var(--navy)}
+  .sw-line{width:24px;border-top:3px solid var(--primary)}
+  .sw-dash{width:24px;border-top:3px dashed var(--primary)}
+  .sw-proj{width:24px;border-top:2px dashed var(--accent)}
+  .sw-dia{width:11px;height:11px;background:var(--purple);transform:rotate(45deg)}
+  .sw-ring{width:13px;height:13px;border-radius:50%;border:3px solid #16a34a;background:#fff}
+  .chart-wrap{position:relative;width:100%;height:0;padding-top:72%;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+  .chart-wrap canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block;touch-action:manipulation}
+  .hint{font-size:14px;color:var(--muted);margin-top:10px}
+
+  .result-box{border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:10px}
+  .reading{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:17px}
+  .reading .input{width:110px;display:inline-block}
+  .big{font-size:28px;font-weight:800;color:var(--accent)}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:12px}
+  .tile{background:#f7f9fc;border-radius:10px;padding:10px 12px;border:2px solid #edf0f5}
+  .tile .t{font-size:12.5px;color:var(--muted);font-weight:600}
+  .tile .v{font-size:20px;font-weight:800}
+  .tile.p .v{color:var(--purple)} .tile.l .v{color:var(--primary)} .tile.c .v{color:#16a34a}
+  .tile.chosen{border-color:var(--accent);background:#fff}
+  .chip{display:inline-block;margin-left:6px;font-size:10.5px;font-weight:800;color:#fff;background:var(--accent);border-radius:999px;padding:1px 7px;vertical-align:1px}
+  .feedback{margin-top:10px;font-weight:600;border-radius:10px;padding:10px 12px}
+  .feedback.good{background:var(--green-l);color:var(--green)}
+  .feedback.mid{background:var(--accent-l);color:#9a5410}
+  .feedback.far{background:var(--purple-l);color:var(--purple)}
+  .truth{font-size:24px;font-weight:800;color:#16a34a;margin-top:8px}
+
+  .seg{display:flex;gap:6px;background:#eef2f7;padding:5px;border-radius:12px;margin:8px 0 12px;flex-wrap:wrap}
+  .seg button{flex:1 1 170px;border:0;background:transparent;border-radius:9px;padding:10px 12px;font-size:15px;font-weight:600;color:var(--muted);min-height:44px;font-family:inherit;cursor:pointer;touch-action:manipulation}
+  .seg button.on{background:#fff;color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+  .seg button small{display:block;font-size:12.5px;font-weight:500;color:var(--muted);margin-top:2px}
+  .model-seg button.on{box-shadow:0 0 0 2px var(--primary)}
+  .fitcmp div{padding:4px 6px;border-radius:8px}
+  .fitcmp .chosen-row{background:#fff;box-shadow:inset 0 0 0 2px var(--primary)}
+
+  .checklist{list-style:none;padding:0;margin:6px 0 14px}
+  .checklist li{padding:3px 0;font-size:15px}
+  .checklist .y{color:var(--green);font-weight:700} .checklist .n{color:#9aa5b4}
+
+  .vt-wrap{max-width:1280px;margin:16px auto 0;padding:0 16px}
+  .vt-grid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+  @media (min-width:1000px){.vt-grid{grid-template-columns:minmax(0,1fr) 350px}}
+  .stage{position:relative;width:100%;padding-top:56.25%;background:#000;border-radius:12px;overflow:hidden;-webkit-user-select:none;user-select:none}
+  .media{position:absolute;left:0;top:0;width:100%;height:100%}
+  .media>*{position:absolute;left:0;top:0;width:100%;height:100%;border:0;display:block}
+  .media video{object-fit:contain;background:#000}
+  canvas.ov{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2}
+  .grip{position:absolute;width:44px;height:44px;margin-top:-22px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.5);touch-action:none;z-index:4;display:grid;place-items:center;color:#fff;font-size:18px;font-weight:800;cursor:ns-resize}
+  .rgrip{position:absolute;z-index:3;touch-action:none;cursor:move}
+  .stage-msg{position:absolute;left:0;top:0;width:100%;height:100%;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;color:#fff;background:rgba(10,20,35,.9);font-size:15px;overflow:auto}
+  .stage-msg .btn-row{justify-content:center}
+  .stage-msg .btn{min-height:42px;padding:8px 14px;font-size:15px}
+  .controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+  .controls .btn{padding:10px 14px}
+  .clock{margin-left:auto;font-variant-numeric:tabular-nums;font-size:14px;color:var(--muted)}
+  .clock b{color:var(--text);font-size:18px}
+  .given{background:var(--navy);color:#fff;border-radius:12px;padding:12px 14px;font-size:15px}
+  .given b{color:#ffd28a}
+  .vt-steps{margin:10px 0;padding-left:20px;font-size:14px;color:#344154}
+  .vt-steps li{margin:4px 0}
+  .tbig{font-size:15px;margin-top:10px}
+  .tbig b{font-size:20px;color:var(--accent);font-variant-numeric:tabular-nums}
+  .readout{background:#f7f9fc;border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;font-size:14px;line-height:1.75}
+  .readout .res{font-size:18px;font-weight:800;color:var(--primary)}
+  .dotc{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+  details.teacher{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+  details.teacher summary{cursor:pointer;font-weight:700;color:var(--muted);font-size:14px}
+  fieldset{border:0;padding:0;margin:10px 0 0;min-width:0}
+
+  @media (max-width:520px){ .step span.txt{display:none} .step{justify-content:center} .hero h2{font-size:24px} }
+  footer{max-width:1280px;margin:0 auto 24px;padding:0 16px;color:var(--muted);font-size:13px;text-align:center}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <path d="M3 25V3M3 25h22" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+          <path d="M5 22L24 6" stroke="#9cc3ff" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="8" cy="18" r="2" fill="#fff"/><circle cx="13" cy="15.5" r="2" fill="#fff"/>
+          <circle cx="17" cy="10.5" r="2" fill="#fff"/><circle cx="21.5" cy="9" r="2" fill="#fff"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Best Fit Line Lab</h1>
+        <div class="sub" id="subTitle">Form 2 Science · Theme: China Aerospace</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <a class="btn btn-ghost" href="#home" id="homeBtn">⌂ Home</a>
+      <button class="btn btn-ghost" id="resetBtn" type="button">Reset</button>
+    </div>
+  </div>
+</header>
+
+<!-- ================= HOME ================= -->
+<div id="page-home" class="page">
+  <div class="home">
+    <div class="hero">
+      <div class="stars"></div>
+      <h2>From a rolling ball to a rocket launch</h2>
+      <p>Learn how scientists use a <strong>best fit line</strong> to describe data and make predictions, then apply your skills to a real Chinese rocket launch.</p>
+    </div>
+    <div class="choice-grid">
+      <div class="choice">
+        <span class="tag">Part A · Learning</span>
+        <h3>🎳 Rolling Ball Investigation</h3>
+        <p>Use the data from your own practical.</p>
+        <ul>
+          <li>Record the ball's distance every second</li>
+          <li>Plot a scatter diagram</li>
+          <li>Reveal the best fit line</li>
+          <li>Predict the ball's position in the future</li>
+          <li>Export your work as a PDF</li>
+        </ul>
+        <a class="btn btn-primary btn-big" href="#learn">Start learning task →</a>
+      </div>
+      <div class="choice b">
+        <span class="tag">Part B · Application</span>
+        <h3>🚀 Rocket Launch Challenge</h3>
+        <p>Measure a Long March rocket launch from video.</p>
+        <ul>
+          <li>Pause the video and measure with a movable ruler</li>
+          <li>Use a ratio to find the real height</li>
+          <li>Choose a model: linear or quadratic</li>
+          <li>Predict the height after the rocket leaves the screen</li>
+          <li>Export your work as a PDF</li>
+        </ul>
+        <a class="btn btn-accent btn-big" href="#apply">Start application task →</a>
+      </div>
+    </div>
+    <div class="fact">
+      <strong>🇨🇳 Did you know?</strong> On 24 May 2026, a Long March 2F rocket launched <strong>Shenzhou-23</strong> from the Jiuquan Satellite Launch Center. On board was <strong>Lai Ka-ying</strong>, the first astronaut from Hong Kong to travel to space.
+    </div>
+  </div>
+</div>
+
+<!-- ================= PART A ================= -->
+<div id="page-learn" class="page" hidden>
+  <div class="page-title"><h2>Part A · Rolling Ball Investigation</h2><p>Learning task: the idea of a best fit line</p></div>
+  <div id="learnMount"></div>
+</div>
+
+<!-- ================= PART B ================= -->
+<div id="page-apply" class="page" hidden>
+  <div class="page-title"><h2>Part B · Rocket Launch Challenge</h2><p>Application task: measure, model and predict</p></div>
+
+  <section class="vt-wrap">
+    <div class="card">
+      <h2><span class="badge orange">Video</span> Measure the rocket launch</h2>
+      <div class="seg" id="vtSeg" role="tablist">
+        <button type="button" data-src="yt">▶ Launch video (YouTube)</button>
+        <button type="button" data-src="file">📁 Video file</button>
+        <button type="button" data-src="sim">🧪 Practice simulation</button>
+      </div>
+      <div class="btn-row" id="vtFileRow" hidden style="margin:-4px 0 12px;align-items:center">
+        <label class="btn btn-secondary">Choose video on this iPad<input type="file" accept="video/*" id="vtFile" hidden></label>
+        <button class="btn btn-secondary" id="vtUseUrl" type="button" hidden>Use teacher's video link</button>
+        <span class="muted" id="vtFileName"></span>
+      </div>
+
+      <div class="vt-grid">
+        <div>
+          <div class="stage" id="vtStage">
+            <div class="media" id="vtMedia"></div>
+            <canvas class="ov" id="vtOverlay"></canvas>
+            <div id="vtGrips"></div>
+            <div class="stage-msg" id="vtMsg" hidden></div>
+          </div>
+          <div class="controls">
+            <button class="btn btn-primary" id="vtPlay" type="button">▶ Play</button>
+            <button class="btn btn-secondary" type="button" data-step="-1">−1 s</button>
+            <button class="btn btn-secondary" type="button" data-step="-0.1">−0.1 s</button>
+            <button class="btn btn-secondary" type="button" data-step="0.1">+0.1 s</button>
+            <button class="btn btn-secondary" type="button" data-step="1">+1 s</button>
+            <div class="clock">Video time <b id="vtVTime">0:00.0</b></div>
+          </div>
+          <div class="muted" style="margin-top:8px">Drag the <b>yellow ruler</b> to move it. Drag the round handles to move the <b style="color:#16a34a">green</b>, <b style="color:#2563eb">blue</b> and <b style="color:#ea580c">orange</b> lines.</div>
+        </div>
+        <div>
+          <div class="given" id="vtGiven">Given: …</div>
+          <ol class="vt-steps">
+            <li>Play the video. <b>Pause</b> at the moment the rocket lifts off and tap <b>Set t = 0</b>.</li>
+            <li>Move the <b style="color:#16a34a">green line</b> to the ground and the <b style="color:#2563eb">blue line</b> to the top of the reference object.</li>
+            <li>Pause at any moment. Move the <b style="color:#ea580c">orange line</b> to the <b>bottom of the rocket</b> (not the flame), then tap <b>Record</b>.</li>
+            <li>Record at least <b>5 points</b>, spread out in time. If the camera moves or zooms, move the green and blue lines again.</li>
+          </ol>
+          <div class="btn-row" style="margin-top:4px">
+            <button class="btn btn-accent" id="vtSetZero" type="button">Set t = 0 (liftoff)</button>
+            <button class="btn btn-secondary" id="vtGoZero" type="button">Go to liftoff</button>
+          </div>
+          <div class="tbig">Time since liftoff: <b id="vtT">not set</b></div>
+          <div class="readout" id="vtReadout"></div>
+          <button class="btn btn-primary btn-big" id="vtRecord" type="button" style="width:100%">● Record this point</button>
+          <div class="msg" id="vtMsg2"></div>
+          <div class="btn-row"><button class="btn btn-secondary" id="vtAlign" type="button">Move ruler 0 to the ground line</button></div>
+        </div>
+      </div>
+
+      <details class="teacher">
+        <summary>Teacher setup</summary>
+        <div class="row" id="tPinRow" style="margin-top:10px;align-items:flex-end">
+          <div class="field" style="max-width:220px"><label class="lbl" for="tPin">Teacher PIN</label><input class="input" id="tPin" type="password" inputmode="numeric" autocomplete="off"></div>
+          <div class="field" style="flex:0"><button class="btn btn-secondary" id="tPinBtn" type="button">Unlock</button></div>
+        </div>
+        <fieldset id="tFields" disabled>
+          <div class="row">
+            <div class="field" style="min-width:260px"><label class="lbl" for="tYT">YouTube link or video ID</label><input class="input" id="tYT" type="text" autocomplete="off"></div>
+            <div class="field"><label class="lbl" for="tStart">Start YouTube at (seconds or m:ss)</label><input class="input" id="tStart" type="text" autocomplete="off"></div>
+          </div>
+          <div class="field"><label class="lbl" for="tVurl">Direct video link for “Video file” tab (optional, .mp4)</label><input class="input" id="tVurl" type="url" autocomplete="off" placeholder="https://…/launch.mp4"></div>
+          <div class="row">
+            <div class="field"><label class="lbl" for="tRefName">Reference object</label><input class="input" id="tRefName" type="text" autocomplete="off"></div>
+            <div class="field"><label class="lbl" for="tRefH">Reference height (m)</label><input class="input" id="tRefH" type="text" inputmode="decimal" autocomplete="off"></div>
+            <div class="field"><label class="lbl" for="tTarget">Task: height after ___ s</label><input class="input" id="tTarget" type="text" inputmode="decimal" autocomplete="off"></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="tApply" type="button">Apply on this iPad</button>
+            <button class="btn btn-secondary" id="tLink" type="button">Make student link</button>
+            <button class="btn btn-secondary" id="tDefault" type="button">Restore defaults</button>
+          </div>
+          <input class="input" id="tLinkOut" type="text" readonly hidden style="margin-top:10px;font-size:14px">
+          <div class="msg" id="tMsg"></div>
+        </fieldset>
+      </details>
+    </div>
+  </section>
+
+  <div id="applyMount"></div>
+</div>
+
+<footer>Best Fit Line Lab · Form 2 Science · China Aerospace</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ===================== TEACHER SETTINGS ===================== */
+  const CONFIG = {
+    LEARN_PASSWORDS: { BEST_FIT: '1234', EXTEND: '5678' },   // Part A
+    APPLY_PASSWORDS: { BEST_FIT: '1234', EXTEND: '5678' },   // Part B
+    YT_VIDEO_ID: 'cY7Jh93Cyic',  // CGTN – Shenzhou-23 launch coverage (24 May 2026)
+    YT_START: 0,                 // seconds into the video (set to just before liftoff)
+    VIDEO_URL: '',               // optional direct .mp4 link used by the "Video file" tab
+    REF_NAME: 'Launch tower',
+    REF_HEIGHT: 105,             // metres – the value you give students
+    TARGET_TIME: 20,             // Task: "find the height after ___ s"
+    TEACHER_PIN: '2468',
+    DEFAULT_SOURCE: 'yt'         // 'yt' | 'file' | 'sim'
+  };
+  /* ============================================================ */
+
+  /* Practice simulation: Long March 2F (approximate published values)
+     thrust ≈ 5923 kN (4 boosters + core stage), liftoff mass ≈ 480 t,
+     propellant use ≈ 2.32 t/s. a = F/m − g, with m decreasing. Drag ignored (low speed). */
+  const SIM = { LIFTOFF: 4, TOWER: 105, VIEW: 200, DUR: 34, M0: 480000, THRUST: 5923000, MDOT: 2320, G: 9.81 };
+  const SIM_DT = 0.01;
+  const SIM_TAB = (function () {
+    const n = Math.round(150 / SIM_DT), arr = new Float64Array(n + 1);
+    let v = 0, h = 0;
+    for (let i = 0; i < n; i++) {
+      const a = SIM.THRUST / (SIM.M0 - SIM.MDOT * i * SIM_DT) - SIM.G;
+      h += v * SIM_DT + 0.5 * a * SIM_DT * SIM_DT; v += a * SIM_DT; arr[i + 1] = h;
+    }
+    return arr;
+  })();
+  function simHeight(vt) {
+    const s = vt - SIM.LIFTOFF; if (s <= 0) return 0;
+    const x = s / SIM_DT, i = Math.floor(x);
+    if (i >= SIM_TAB.length - 1) return SIM_TAB[SIM_TAB.length - 1];
+    return SIM_TAB[i] + (SIM_TAB[i + 1] - SIM_TAB[i]) * (x - i);
+  }
+
+  /* ---------- Shared helpers ---------- */
+  const isNum = (v) => typeof v === 'number' && isFinite(v);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  function parseNum(s) {
+    if (s === null || s === undefined) return null;
+    s = String(s).trim().replace(',', '.');
+    if (s === '') return null;
+    if (!/^[-+]?(\d+\.?\d*|\.\d+)$/.test(s)) return NaN;
+    return parseFloat(s);
+  }
+  function fmt(v, dp) {
+    if (!isNum(v)) return '–';
+    const p = Math.pow(10, dp === undefined ? 2 : dp);
+    let r = Math.round(v * p) / p;
+    if (Object.is(r, -0)) r = 0;
+    return String(r);
+  }
+  const fmtTick = (v) => String(parseFloat(v.toFixed(6)));
+  const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  const strip = (h) => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.replace(/\s+/g, ' ').trim(); };
+  function niceStep(raw) {
+    if (!(raw > 0)) return 1;
+    const p = Math.pow(10, Math.floor(Math.log10(raw)));
+    const f = raw / p;
+    return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p;
+  }
+  function shake(el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
+  function setMsg(el, text, type) { el.textContent = text; el.className = 'msg' + (type ? ' ' + type : ''); }
+  function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function recall(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+
+  /* ---------- Models ---------- */
+  function fit(pts) {
+    const n = pts.length; if (n < 2) return null;
+    let sx = 0, sy = 0, sxy = 0, sxx = 0;
+    pts.forEach(p => { sx += p.t; sy += p.d; sxy += p.t * p.d; sxx += p.t * p.t; });
+    const den = n * sxx - sx * sx;
+    if (Math.abs(den) < 1e-12) return null;
+    const m = (n * sxy - sx * sy) / den, c = (sy - m * sx) / n;
+    return { m, c, at: (x) => m * x + c, slope: () => m };
+  }
+  function fit2(pts) {
+    if (pts.length < 3) return null;
+    if (new Set(pts.map(p => p.t)).size < 3) return null;
+    const S = [0, 0, 0, 0, 0], Y = [0, 0, 0];
+    pts.forEach(p => { let tp = 1; for (let i = 0; i < 5; i++) { S[i] += tp; if (i < 3) Y[i] += tp * p.d; tp *= p.t; } });
+    const M = [[S[0], S[1], S[2], Y[0]], [S[1], S[2], S[3], Y[1]], [S[2], S[3], S[4], Y[2]]];
+    for (let c = 0; c < 3; c++) {
+      let piv = c;
+      for (let r = c + 1; r < 3; r++) if (Math.abs(M[r][c]) > Math.abs(M[piv][c])) piv = r;
+      if (Math.abs(M[piv][c]) < 1e-12) return null;
+      [M[c], M[piv]] = [M[piv], M[c]];
+      for (let r = 0; r < 3; r++) if (r !== c) {
+        const f = M[r][c] / M[c][c];
+        for (let k = c; k < 4; k++) M[r][k] -= f * M[c][k];
+      }
+    }
+    const c0 = M[0][3] / M[0][0], b = M[1][3] / M[1][1], a = M[2][3] / M[2][2];
+    return { a, b, c: c0, at: (x) => a * x * x + b * x + c0, slope: (x) => 2 * a * x + b };
+  }
+  const fitModel = (pts, model) => model === 'quadratic' ? fit2(pts) : fit(pts);
+  function meanDist(pts, f) { if (!f || !pts.length) return null; return pts.reduce((s, p) => s + Math.abs(p.d - f.at(p.t)), 0) / pts.length; }
+  function term(v, s, first) {
+    let r = +fmt(v, Math.abs(v) < 0.1 && v !== 0 ? 3 : 2);
+    const neg = r < 0; r = Math.abs(r);
+    return (first ? (neg ? '−' : '') : (neg ? ' − ' : ' + ')) + r + s;
+  }
+  function eqStr(model, f, y, x) {
+    if (!f) return '–';
+    return model === 'quadratic'
+      ? y + ' = ' + term(f.a, x + '²', true) + term(f.b, x, false) + term(f.c, '', false)
+      : y + ' = ' + term(f.m, x, true) + term(f.c, '', false);
+  }
+  const MODEL_LABEL = { linear: 'Linear (straight line)', quadratic: 'Quadratic (curve)' };
+  const MODEL_SHORT = { linear: 'Linear', quadratic: 'Quadratic' };
+
+  /* ---------- PDF (no library – JPEG pages inside a minimal PDF) ---------- */
+  function jpegOf(c) {
+    const url = c.toDataURL('image/jpeg', 0.85), bin = atob(url.split(',')[1]);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return { bytes, w: c.width, h: c.height };
+  }
+  function makePDF(imgs) {
+    const enc = new TextEncoder(), chunks = [], offs = [];
+    let len = 0;
+    const push = (d) => { const b = typeof d === 'string' ? enc.encode(d) : d; chunks.push(b); len += b.length; };
+    const obj = (n, body) => { offs[n] = len; push(n + ' 0 obj\n' + body + '\nendobj\n'); };
+    const PW = 595.28, PH = 841.89, n = imgs.length;
+    push('%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n');
+    obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+    obj(2, '<< /Type /Pages /Kids [' + imgs.map((_, i) => (3 + 3 * i) + ' 0 R').join(' ') + '] /Count ' + n + ' >>');
+    imgs.forEach((im, i) => {
+      const pg = 3 + 3 * i, ct = pg + 1, ix = pg + 2;
+      obj(pg, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + PW + ' ' + PH + '] /Resources << /XObject << /Im' + i + ' ' + ix + ' 0 R >> >> /Contents ' + ct + ' 0 R >>');
+      const cs = 'q ' + PW + ' 0 0 ' + PH + ' 0 0 cm /Im' + i + ' Do Q';
+      obj(ct, '<< /Length ' + cs.length + ' >>\nstream\n' + cs + '\nendstream');
+      offs[ix] = len;
+      push(ix + ' 0 obj\n<< /Type /XObject /Subtype /Image /Width ' + im.w + ' /Height ' + im.h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + im.bytes.length + ' >>\nstream\n');
+      push(im.bytes); push('\nendstream\nendobj\n');
+    });
+    const size = 3 + 3 * n, xref = len;
+    let x = 'xref\n0 ' + size + '\n0000000000 65535 f \n';
+    for (let k = 1; k < size; k++) x += String(offs[k]).padStart(10, '0') + ' 00000 n \n';
+    push(x + 'trailer\n<< /Size ' + size + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF');
+    return new Blob(chunks, { type: 'application/pdf' });
+  }
+  function deliverPDF(blob, name, msgEl) {
+    let file = null;
+    try { file = new File([blob], name, { type: 'application/pdf' }); } catch (e) {}
+    const download = () => {
+      const url = URL.createObjectURL(blob), a = document.createElement('a');
+      a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      setMsg(msgEl, '✓ PDF saved: ' + name + ' (on iPad: Files app → Downloads).', 'ok');
+    };
+    if (navigator.maxTouchPoints > 1 && file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      setMsg(msgEl, 'Choose “Save to Files” or your homework app (e.g. Google Classroom, Teams).', 'ok');
+      navigator.share({ files: [file], title: name }).then(() => setMsg(msgEl, '✓ PDF shared.', 'ok'))
+        .catch((err) => { if (err && err.name === 'AbortError') setMsg(msgEl, 'Cancelled. Tap “Export PDF” to try again.'); else download(); });
+      return;
+    }
+    download();
+  }
+  function makeReport() {
+    const W = 794, H = 1123, S = 1.6, M = 48, CW = W - 2 * M;
+    const FONT = '-apple-system, "Helvetica Neue", Arial, "PingFang HK", "PingFang TC", sans-serif';
+    const pages = []; let ctx, y;
+    function newPage() {
+      const c = document.createElement('canvas'); c.width = Math.round(W * S); c.height = Math.round(H * S);
+      ctx = c.getContext('2d'); ctx.scale(S, S); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+      pages.push(c); y = M;
+    }
+    const ensure = (h) => { if (y + h > H - M - 26) newPage(); };
+    const font = (size, weight) => { ctx.font = (weight || 400) + ' ' + size + 'px ' + FONT; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; };
+    function wrap(str, maxW) {
+      const out = [];
+      String(str).split('\n').forEach(par => {
+        let line = '';
+        (par.match(/\S+\s*|\s+/g) || ['']).forEach(tok => {
+          if (ctx.measureText(line + tok).width <= maxW) { line += tok; return; }
+          if (line) { out.push(line.trimEnd()); line = ''; }
+          if (ctx.measureText(tok).width <= maxW) { line = tok.trimStart(); return; }
+          for (const ch of tok) { if (ctx.measureText(line + ch).width > maxW) { out.push(line); line = ch; } else line += ch; }
+        });
+        out.push(line.trimEnd());
+      });
+      return out;
+    }
+    function text(str, o) {
+      o = o || {}; const size = o.size || 13, lh = Math.round(size * 1.45), x = M + (o.indent || 0);
+      font(size, o.weight);
+      wrap(str, W - M - x).forEach(l => { ensure(lh); font(size, o.weight); ctx.fillStyle = o.color || '#1b2533'; ctx.fillText(l, x, y); y += lh; });
+      y += o.after == null ? 4 : o.after;
+    }
+    function h(str) {
+      ensure(80); y += 10; font(16, 700); ctx.fillStyle = '#0f2a4a'; ctx.fillText(str, M, y); y += 23;
+      ctx.fillStyle = '#1f5fbf'; ctx.fillRect(M, y, CW, 2); y += 10;
+    }
+    function kv(k, v) {
+      font(13, 700); const kw = Math.min(ctx.measureText(k + ':  ').width, 240);
+      ensure(19); ctx.fillStyle = '#2b3747'; ctx.fillText(k + ':', M, y);
+      font(13, 400);
+      const lines = wrap(v, CW - kw);
+      lines.forEach((l, i) => { if (i) ensure(19); font(13, 400); ctx.fillStyle = '#1b2533'; ctx.fillText(l, M + kw, y); y += 19; });
+      y += 3;
+    }
+    function banner(title, sub, color) {
+      ctx.fillStyle = color; ctx.fillRect(0, 0, W, 92);
+      font(22, 700); ctx.fillStyle = '#fff'; ctx.fillText(title, M, 24);
+      font(13, 400); ctx.fillText(sub, M, 60); y = 112;
+    }
+    function info(items) {
+      const cw = CW / 2, rh = 42, rows = Math.ceil(items.length / 2);
+      ensure(rows * rh + 8);
+      ctx.fillStyle = '#f6f8fb'; ctx.fillRect(M, y, CW, rows * rh);
+      ctx.strokeStyle = '#dfe4ec'; ctx.strokeRect(M + 0.5, y + 0.5, CW - 1, rows * rh - 1);
+      items.forEach(([k, v], i) => {
+        const x = M + 12 + (i % 2) * cw, yy = y + 6 + Math.floor(i / 2) * rh;
+        font(10.5, 600); ctx.fillStyle = '#5d6b7e'; ctx.fillText(k.toUpperCase(), x, yy);
+        font(15, 700); ctx.fillStyle = '#1b2533';
+        let s = String(v); while (s.length > 1 && ctx.measureText(s).width > cw - 24) s = s.slice(0, -1);
+        ctx.fillText(s, x, yy + 15);
+      });
+      y += rows * rh + 10;
+    }
+    function table(head, rows, colW) {
+      const rh = 24, tw = colW.reduce((a, b) => a + b, 0);
+      const drawHead = () => {
+        ctx.fillStyle = '#eef2f7'; ctx.fillRect(M, y, tw, rh);
+        font(12, 700); ctx.fillStyle = '#2b3747';
+        let x = M; head.forEach((t, i) => { ctx.fillText(t, x + 8, y + 6); x += colW[i]; }); y += rh;
+      };
+      ensure(rh * 2); drawHead();
+      rows.forEach((r, ri) => {
+        if (y + rh > H - M - 26) { newPage(); drawHead(); }
+        if (ri % 2) { ctx.fillStyle = '#fafbfd'; ctx.fillRect(M, y, tw, rh); }
+        font(12.5, 400); ctx.fillStyle = '#1b2533';
+        let x = M; r.forEach((t, i) => { ctx.fillText(String(t), x + 8, y + 6); x += colW[i]; });
+        ctx.strokeStyle = '#e6eaf0'; ctx.beginPath(); ctx.moveTo(M, y + rh - 0.5); ctx.lineTo(M + tw, y + rh - 0.5); ctx.stroke();
+        y += rh;
+      });
+      y += 8;
+    }
+    function image(c, w, hh) {
+      ensure(hh + 8); ctx.drawImage(c, M, y, w, hh);
+      ctx.strokeStyle = '#dfe4ec'; ctx.strokeRect(M + 0.5, y + 0.5, w - 1, hh - 1); y += hh + 8;
+    }
+    function answer(str) {
+      const t = (str || '').trim(), lh = 18;
+      font(12.5, 400);
+      wrap(t || '(no answer)', CW - 18).forEach(l => {
+        ensure(lh); font(12.5, 400);
+        ctx.fillStyle = '#c9d6ea'; ctx.fillRect(M + 3, y, 3, lh);
+        ctx.fillStyle = t ? '#1f3b63' : '#9aa5b4'; ctx.fillText(l, M + 16, y + 1); y += lh;
+      });
+      y += 10;
+    }
+    function finish(footer) {
+      pages.forEach((c, i) => {
+        const g = c.getContext('2d'); g.setTransform(S, 0, 0, S, 0, 0);
+        g.font = '400 10.5px ' + FONT; g.fillStyle = '#5d6b7e'; g.textBaseline = 'bottom';
+        g.textAlign = 'left'; g.fillText(footer, M, H - 22);
+        g.textAlign = 'right'; g.fillText('Page ' + (i + 1) + ' of ' + pages.length, W - M, H - 22);
+      });
+      return pages;
+    }
+    newPage();
+    return { text, h, kv, banner, info, table, image, answer, finish, contentW: CW };
+  }
+
+  /* ---------- Settings (CONFIG < saved on iPad < link parameters) ---------- */
+  function parseClock(s) {
+    s = String(s == null ? '' : s).trim(); if (!s) return 0;
+    if (/^\d+(\.\d+)?$/.test(s)) return parseFloat(s);
+    const parts = s.split(':').map(Number);
+    if (parts.some(x => !isFinite(x))) return NaN;
+    return parts.reduce((a, b) => a * 60 + b, 0);
+  }
+  function parseYT(s) {
+    s = String(s || '').trim();
+    const m = s.match(/(?:v=|youtu\.be\/|embed\/|live\/|shorts\/)([\w-]{11})/);
+    if (m) return m[1];
+    return /^[\w-]{11}$/.test(s) ? s : null;
+  }
+  const DEFAULTS = { yt: CONFIG.YT_VIDEO_ID, start: CONFIG.YT_START, videoUrl: CONFIG.VIDEO_URL, refName: CONFIG.REF_NAME, refH: CONFIG.REF_HEIGHT, target: CONFIG.TARGET_TIME };
+  const settings = Object.assign({}, DEFAULTS, recall('bfl.settings') || {});
+  (function () {
+    const q = new URLSearchParams(location.search);
+    if (q.get('yt') && parseYT(q.get('yt'))) settings.yt = parseYT(q.get('yt'));
+    if (q.has('start') && isFinite(parseClock(q.get('start')))) settings.start = parseClock(q.get('start'));
+    if (q.get('vurl')) settings.videoUrl = q.get('vurl');
+    if (q.get('ref')) settings.refName = q.get('ref');
+    if (+q.get('refh') > 0) settings.refH = +q.get('refh');
+    if (+q.get('target') > 0) settings.target = +q.get('target');
+  })();
+
+  /* =====================================================================
+     LAB (shared by Part A and Part B)
+     ===================================================================== */
+  function thinkHTML(list, key) {
+    return '<ol>' + list.map((q, i) => '<li><div>' + q + '</div><textarea class="input ans" data-q="' + key + i + '" rows="2" placeholder="Type your answer…" aria-label="Answer"></textarea></li>').join('') + '</ol>';
+  }
+  function labHTML(o) {
+    const P = o.id + '-', multi = o.models.length > 1;
+    const unitField = o.units.length > 1
+      ? '<div class="field" style="max-width:160px"><label class="lbl" for="' + P + 'unit">Distance unit</label><select class="input" id="' + P + 'unit">' + o.units.map(u => '<option value="' + u + '">' + u + '</option>').join('') + '</select></div>'
+      : '';
+    const chooser = multi ? `
+      <p>Now choose the <strong>mathematical model</strong> that best describes your data. Tap each one and watch the graph.</p>
+      <div class="seg model-seg" id="${P}modelSeg">
+        <button type="button" data-model="linear">📏 Linear<small>${o.eqY} = mt + c · constant speed</small></button>
+        <button type="button" data-model="quadratic">📈 Quadratic<small>${o.eqY} = at² + bt + c · constant acceleration</small></button>
+      </div>
+      <div class="readout fitcmp" id="${P}fitInfo"></div>`
+      : `<p>The blue line is the <strong>best fit line</strong> for your data. It is the straight line that passes <em>as close as possible</em> to all of your points.</p>`;
+    return `
+<nav class="steps" aria-label="Progress">
+  ${o.stepNames.map((s, i) => `<div class="step" id="${P}step${i + 1}"><div class="num">${i + 1}</div><span class="txt">${s}</span></div>`).join('')}
+</nav>
+<main class="layout">
+  <section class="card area-data">
+    <h2><span class="badge">Step 1</span> ${o.s1Title}</h2>
+    <p>${o.s1Text}</p>
+    <div class="row">
+      <div class="field" style="flex:2;min-width:170px"><label class="lbl" for="${P}name">Name</label><input class="input" id="${P}name" type="text" autocomplete="off"></div>
+      <div class="field" style="max-width:110px;min-width:84px"><label class="lbl" for="${P}cls">Class</label><input class="input" id="${P}cls" type="text" autocomplete="off" placeholder="2A"></div>
+      <div class="field" style="max-width:96px;min-width:76px"><label class="lbl" for="${P}no">No.</label><input class="input" id="${P}no" type="text" inputmode="numeric" autocomplete="off"></div>
+    </div>
+    ${unitField}
+    <div class="table-wrap"><table class="data">
+      <thead><tr><th>#</th><th>Time (s)</th><th>${o.yName} (<span class="u"></span>)</th><th></th></tr></thead>
+      <tbody id="${P}body"></tbody></table></div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" id="${P}addRow" type="button">＋ Add row</button>
+      <button class="btn btn-secondary" id="${P}clear" type="button">${o.clearLabel}</button>
+    </div>
+    <div class="status" id="${P}status"></div>
+  </section>
+
+  <section class="card area-graph">
+    <div class="graph-head">
+      <div><h2 style="margin:0">${o.graphTitle}</h2>
+        <div class="legend">
+          <span class="key"><span class="sw-dot"></span>Your data</span>
+          <span class="key" id="${P}kLine" hidden><span class="sw-line"></span><span id="${P}kLineT">Best fit line</span></span>
+          <span class="key" id="${P}kExt" hidden><span class="sw-dash"></span><span id="${P}kExtT">Extended line</span></span>
+          <span class="key" id="${P}kPred" hidden><span class="sw-dia"></span>Your prediction</span>
+          <span class="key" id="${P}kTruth" hidden><span class="sw-ring"></span>True value</span>
+          <span class="key" id="${P}kProj" hidden><span class="sw-proj"></span>Reading from graph</span>
+        </div>
+      </div>
+      <button class="btn btn-secondary" id="${P}saveImg" type="button">Save graph image</button>
+    </div>
+    <div class="chart-wrap" id="${P}chartWrap"><canvas id="${P}chart" role="img" aria-label="${o.graphTitle}"></canvas></div>
+    <div class="hint" id="${P}hint"></div>
+  </section>
+
+  <section class="card area-s2">
+    <h2><span class="badge">Step 2</span> ${multi ? 'Choose the best fit model' : 'The best fit line'}</h2>
+    <div id="${P}s2Lock">
+      <p>${o.s2Prompt}</p>
+      <div class="lock" id="${P}lock1">
+        <div class="lock-title">🔒 Enter the password from your teacher</div>
+        <div class="lock-row">
+          <input class="input" id="${P}pass1" type="password" inputmode="numeric" autocomplete="off" placeholder="••••" aria-label="Password for step 2">
+          <button class="btn btn-primary" id="${P}unlock1" type="button">Show</button>
+        </div>
+        <div class="msg" id="${P}msg1"></div>
+      </div>
+    </div>
+    <div id="${P}s2Open" hidden>
+      <div class="success">✓ ${multi ? 'Best fit models unlocked' : 'Best fit line revealed'}</div>
+      ${chooser}
+      <div class="info"><h3>Key ideas</h3><ul>${o.keyIdeas.map(k => '<li>' + k + '</li>').join('')}</ul></div>
+      <div class="btn-row"><button class="btn btn-secondary" id="${P}details" type="button">Show what the graph tells us</button></div>
+      <div class="info" id="${P}detailsBox" hidden></div>
+      <div class="msg error" id="${P}fitWarn"></div>
+      <div class="think"><h3>Think &amp; discuss</h3>${thinkHTML(o.think2, 's2-')}</div>
+    </div>
+  </section>
+
+  <section class="card area-s3">
+    <h2><span class="badge">Step 3</span> ${o.s3Title}</h2>
+    <div class="locked-placeholder" id="${P}s3Locked"><span style="font-size:22px">🔒</span><span>Finish Step 2 first to unlock this section.</span></div>
+    <div id="${P}s3Body" hidden>
+      ${o.fixedTask ? `<div class="task"><span>🎯</span><span>${o.fixedTask.replace('{T}', '<b id="' + P + 'taskT">–</b>')}</span></div>` : ''}
+      <p>Your data only goes up to <strong><span id="${P}maxT">–</span> s</strong>. ${o.s3Intro}</p>
+      <div class="row">
+        <div class="field"><label class="lbl" for="${P}predT">Future time (s)</label>
+          <input class="input" id="${P}predT" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 8"></div>
+        <div class="field"><label class="lbl" for="${P}predD">My predicted ${o.yNameLower} (<span class="u"></span>)</label>
+          <input class="input" id="${P}predD" type="text" inputmode="decimal" autocomplete="off" placeholder="?"></div>
+      </div>
+      <div class="field"><label class="lbl" for="${P}reason">How did you make your prediction?</label>
+        <textarea class="input" id="${P}reason" placeholder="${o.reasonPH}"></textarea></div>
+      <button class="btn btn-accent" id="${P}savePred" type="button">Save my prediction</button>
+      <div class="msg" id="${P}predMsg"></div>
+
+      <div id="${P}s3Pass">
+        <div class="lock" id="${P}lock2">
+          <div class="lock-title">🔒 Password to extend the best fit ${multi ? 'model' : 'line'}</div>
+          <div class="lock-row">
+            <input class="input" id="${P}pass2" type="password" inputmode="numeric" autocomplete="off" placeholder="••••" aria-label="Password for step 3">
+            <button class="btn btn-primary" id="${P}unlock2" type="button">Extend</button>
+          </div>
+          <div class="msg" id="${P}msg2"></div>
+        </div>
+      </div>
+
+      <div id="${P}s3Results" hidden>
+        <div class="success">✓ Extended best fit ${multi ? 'model' : 'line'} revealed</div>
+        <div class="result-box">
+          <div class="muted" style="margin-bottom:6px">Reading from the extended <span id="${P}modelWord">best fit line</span></div>
+          <div class="reading">At <input class="input" id="${P}probeT" type="text" inputmode="decimal" autocomplete="off" aria-label="Time to read"> s, the ${o.yNameLower} is about
+            <span class="big" id="${P}probeOut">–</span><span class="u" style="font-weight:700;color:var(--accent)"></span></div>
+          <div class="muted" id="${P}probeSpeed" style="margin-top:4px"></div>
+          <div class="muted" style="margin-top:4px">Tip: tap anywhere on the graph to read another time.</div>
+        </div>
+        <div class="result-box">
+          <div class="muted">Compare at <b id="${P}cmpT">–</b> s</div>
+          <div class="tiles">
+            <div class="tile p"><div class="t">Your prediction</div><div class="v" id="${P}cmpPred">–</div></div>
+            ${o.models.map(m => `<div class="tile ${m === 'linear' ? 'l' : 'c'}" id="${P}tile-${m}"><div class="t">${multi ? MODEL_SHORT[m] + ' model' : 'Best fit line'}${multi ? '<span class="chip" hidden>your model</span>' : ''}</div><div class="v" id="${P}cmp-${m}">–</div></div>`).join('')}
+            <div class="tile"><div class="t">Difference${multi ? ' from your model' : ''}</div><div class="v" id="${P}cmpDiff">–</div></div>
+          </div>
+          <div class="feedback" id="${P}cmpFeedback" hidden></div>
+          <div class="btn-row"><button class="btn btn-secondary" id="${P}backToPred" type="button">Show my prediction time again</button></div>
+        </div>
+        ${o.physicsHTML ? `<div class="info phys">${o.physicsHTML}</div>` : ''}
+        <div class="result-box" id="${P}truthBox" hidden><div class="muted">Practice simulation only</div>
+          <p style="margin:4px 0 8px">The simulation uses a physics model of the Long March 2F, so we know the “true” height. How close did you get?</p>
+          <button class="btn btn-secondary" id="${P}truthBtn" type="button">Reveal the true height</button>
+          <div class="truth" id="${P}truthOut"></div></div>
+        <div class="think"><h3>Think &amp; discuss</h3>${thinkHTML(o.think3, 's3-')}</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card area-s4">
+    <h2><span class="badge green">Submit</span> Export homework as PDF</h2>
+    <p>Creates a PDF with your details, results table, graph, model, prediction and answers.</p>
+    <ul class="checklist" id="${P}checklist"></ul>
+    <button class="btn btn-primary btn-big" id="${P}pdf" type="button" style="width:100%">📄 Export PDF</button>
+    <div class="msg" id="${P}pdfMsg"></div>
+  </section>
+</main>`;
+  }
+
+  function createLab(o) {
+    const P = o.id + '-', multi = o.models.length > 1;
+    const root = document.getElementById(o.mount);
+    root.insertAdjacentHTML('beforeend', labHTML(o));
+    const $ = (n) => document.getElementById(P + n);
+    const canvas = $('chart'), ctx = canvas.getContext('2d');
+    const COLORS = { navy: '#0f2a4a', primary: '#1f5fbf', accent: '#e07a1f', purple: '#7a3db8', curve: '#16a34a', grid: '#e3e8ef', gridMinor: '#f2f4f8', axis: '#2f3b4b', text: '#4a5868' };
+    const state = { rows: [], unit: o.units[0], name: '', cls: '', no: '', stage: 1, model: o.models[0],
+      pred: { t: '', d: '', reason: '' }, predSaved: false, answers: {},
+      probeT: null, viewMaxT: 0, showDetails: false, showTruth: false, geom: null };
+    const fixedT = () => (o.getFixedT ? o.getFixedT() : null);
+    const truthFn = () => (o.getTruth ? o.getTruth() : null);
+    const curFit = (pts) => fitModel(pts, state.model);
+    const shape = () => state.model === 'quadratic' ? 'curve' : 'line';
+
+    function cellBad(value, field) {
+      const v = parseNum(value);
+      if (v === null) return false;
+      if (!isNum(v)) return true;
+      return field === 't' && v < 0;
+    }
+    function getPoints() {
+      const pts = [];
+      state.rows.forEach((r, i) => { const t = parseNum(r.t), d = parseNum(r.d); if (isNum(t) && isNum(d) && t >= 0) pts.push({ t, d, i }); });
+      return pts;
+    }
+    const getMaxT = (pts) => pts.length ? Math.max.apply(null, pts.map(p => p.t)) : null;
+    function getPred() {
+      if (!state.predSaved) return null;
+      const t = parseNum(state.pred.t), d = parseNum(state.pred.d);
+      return (isNum(t) && isNum(d)) ? { t, d } : null;
+    }
+
+    function save() {
+      store(o.storageKey, { rows: state.rows, unit: state.unit, name: state.name, cls: state.cls, no: state.no, stage: state.stage,
+        model: state.model, pred: state.pred, predSaved: state.predSaved, answers: state.answers, showTruth: state.showTruth });
+    }
+    function load() {
+      const d = recall(o.storageKey); if (!d) return;
+      if (Array.isArray(d.rows)) state.rows = d.rows.map(r => ({ t: r.t == null ? '' : String(r.t), d: r.d == null ? '' : String(r.d) }));
+      if (o.units.indexOf(d.unit) >= 0) state.unit = d.unit;
+      ['name', 'cls', 'no'].forEach(k => { if (typeof d[k] === 'string') state[k] = d[k]; });
+      if (o.models.indexOf(d.model) >= 0) state.model = d.model;
+      if (d.pred) state.pred = { t: d.pred.t || '', d: d.pred.d || '', reason: d.pred.reason || '' };
+      state.predSaved = !!d.predSaved;
+      if (d.answers && typeof d.answers === 'object') state.answers = d.answers;
+      state.stage = [1, 2, 3].indexOf(d.stage) >= 0 ? d.stage : 1;
+      if (state.stage === 3 && !getPred()) state.stage = 2;
+      if (state.stage === 3) { state.probeT = getPred().t; state.viewMaxT = getPred().t; state.showTruth = !!d.showTruth; }
+    }
+
+    /* ----- Table ----- */
+    function renderTable() {
+      const tb = $('body');
+      if (!state.rows.length) { tb.innerHTML = '<tr><td colspan="4" class="empty-row">' + o.emptyTable + '</td></tr>'; return; }
+      tb.innerHTML = '';
+      state.rows.forEach((r, i) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML =
+          '<td class="idx">' + (i + 1) + '</td>' +
+          '<td><input class="cell" data-i="' + i + '" data-f="t" inputmode="decimal" enterkeyhint="next" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Time, row ' + (i + 1) + '" value="' + esc(r.t) + '"></td>' +
+          '<td><input class="cell" data-i="' + i + '" data-f="d" inputmode="decimal" enterkeyhint="next" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="—" aria-label="' + o.yName + ', row ' + (i + 1) + '" value="' + esc(r.d) + '"></td>' +
+          '<td class="del"><button class="icon-btn" type="button" data-del="' + i + '" aria-label="Delete row ' + (i + 1) + '">×</button></td>';
+        tb.appendChild(tr);
+      });
+      tb.querySelectorAll('input.cell').forEach(el => el.classList.toggle('invalid', cellBad(el.value, el.dataset.f)));
+    }
+    $('body').addEventListener('input', (e) => {
+      const el = e.target; if (!el.dataset || !el.dataset.f) return;
+      state.rows[+el.dataset.i][el.dataset.f] = el.value;
+      el.classList.toggle('invalid', cellBad(el.value, el.dataset.f));
+      save(); refresh();
+    });
+    $('body').addEventListener('keydown', (e) => {
+      const el = e.target; if (e.key !== 'Enter' || !el.dataset || !el.dataset.f) return;
+      e.preventDefault();
+      const next = root.querySelector('input.cell[data-i="' + (+el.dataset.i + 1) + '"][data-f="' + el.dataset.f + '"]');
+      if (next) next.focus(); else el.blur();
+    });
+    $('body').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-del]'); if (!btn) return;
+      state.rows.splice(+btn.dataset.del, 1);
+      renderTable(); save(); refresh();
+    });
+    $('addRow').addEventListener('click', () => {
+      let nextT = '';
+      const ts = state.rows.map(r => parseNum(r.t)).filter(isNum);
+      if (ts.length >= 2) { const a = ts[ts.length - 2], b = ts[ts.length - 1]; nextT = fmt(b + (b - a > 0 ? b - a : 1), 3); }
+      else if (ts.length === 1) nextT = fmt(ts[0] + 1, 3);
+      state.rows.push({ t: nextT, d: '' });
+      renderTable(); save(); refresh();
+      const el = root.querySelector('input.cell[data-i="' + (state.rows.length - 1) + '"][data-f="' + (nextT ? 'd' : 't') + '"]');
+      if (el) el.focus();
+    });
+    $('clear').addEventListener('click', () => {
+      if (!confirm(o.clearAll ? 'Delete all data points?' : 'Clear all distance values?')) return;
+      if (o.clearAll) state.rows = []; else state.rows.forEach(r => { r.d = ''; });
+      renderTable(); save(); refresh();
+    });
+    ['name', 'cls', 'no'].forEach(k => $(k).addEventListener('input', (e) => { state[k] = e.target.value; save(); renderChecklist(); }));
+    if ($('unit')) $('unit').addEventListener('change', (e) => { state.unit = e.target.value; save(); refresh(); });
+    root.addEventListener('input', (e) => {
+      const q = e.target.dataset && e.target.dataset.q; if (!q) return;
+      state.answers[q] = e.target.value; save(); renderChecklist();
+    });
+
+    /* ----- Step 2 ----- */
+    function tryUnlock1() {
+      const box = $('lock1'), msg = $('msg1'), input = $('pass1');
+      const pts = getPoints();
+      if (pts.length < o.minPoints) { setMsg(msg, 'Please enter at least ' + o.minPoints + ' complete data points first.', 'error'); shake(box); return; }
+      if (!fit(pts) || (multi && !fit2(pts))) { setMsg(msg, 'Your data needs at least ' + (multi ? 'three' : 'two') + ' different time values.', 'error'); shake(box); return; }
+      if (input.value.trim() !== o.passwords.BEST_FIT) { setMsg(msg, 'Incorrect password. Please try again.', 'error'); shake(box); input.value = ''; return; }
+      input.value = ''; input.blur();
+      state.stage = 2;
+      const mt = getMaxT(pts);
+      if (mt !== null && fixedT() == null) $('predT').placeholder = 'e.g. ' + fmt(mt + 3);
+      save(); refresh();
+    }
+    $('unlock1').addEventListener('click', tryUnlock1);
+    $('pass1').addEventListener('keydown', (e) => { if (e.key === 'Enter') tryUnlock1(); });
+    $('details').addEventListener('click', () => { state.showDetails = !state.showDetails; refresh(); });
+    if ($('modelSeg')) $('modelSeg').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-model]'); if (!b) return;
+      state.model = b.dataset.model; save(); refresh();
+    });
+
+    function detailsHTML() {
+      const pts = getPoints(), f = curFit(pts), u = state.unit; if (!f) return '';
+      if (state.model === 'linear') {
+        return '<h3>What does the slope mean?</h3>On the best fit line, the ' + o.yNameLower + ' increases by about <strong>' + fmt(f.m) + ' ' + u + '</strong> every second.<br>' +
+          'So the <strong>average speed</strong> is about <strong>' + fmt(f.m) + ' ' + u + '/s</strong>' + (u === 'm' ? ' (≈ ' + fmt(f.m * 3.6, 0) + ' km/h)' : '') + '.' +
+          '<div class="muted" style="margin-top:6px">A straight line has the same slope everywhere, so this model assumes the speed is <strong>constant</strong>.</div>';
+      }
+      const mt = getMaxT(pts) || 0, t1 = Math.round(mt / 2 * 10) / 10;
+      return '<h3>What does the curve tell us?</h3>The curve gets <strong>steeper</strong> as time goes on, so the slope (the speed) is <strong>increasing</strong>.<br>' +
+        'Speed at ' + fmt(t1, 1) + ' s ≈ <strong>' + fmt(f.slope(t1), 1) + ' ' + u + '/s</strong>; at ' + fmt(mt, 1) + ' s ≈ <strong>' + fmt(f.slope(mt), 1) + ' ' + u + '/s</strong>.<br>' +
+        'In ' + o.eqY + ' = at² + bt + c, the speed is 2at + b, so the <strong>acceleration ≈ 2 × a = ' + fmt(2 * f.a, 2) + ' ' + u + '/s²</strong> (the speed increases by this much every second).' +
+        '<div class="muted" style="margin-top:6px">Physics check: the rocket starts on the ground, so c should be close to 0 (yours: ' + fmt(f.c, 1) + '). It starts from rest, so b should be close to 0 (yours: ' + fmt(f.b, 2) + '). A real Long March 2F accelerates at roughly 2.5–3 m/s² just after liftoff.</div>';
+    }
+
+    /* ----- Step 3 ----- */
+    function onPredEdit() {
+      if (fixedT() == null) state.pred.t = $('predT').value;
+      state.pred.d = $('predD').value;
+      if (state.predSaved && state.stage < 3) {
+        state.predSaved = false;
+        setMsg($('predMsg'), 'You changed your prediction – press "Save my prediction" again.', 'error');
+      }
+      save(); refresh();
+    }
+    ['predT', 'predD'].forEach(id => $(id).addEventListener('input', onPredEdit));
+    $('reason').addEventListener('input', () => { state.pred.reason = $('reason').value; save(); });
+
+    $('savePred').addEventListener('click', () => {
+      const msg = $('predMsg');
+      const maxT = getMaxT(getPoints());
+      const t = parseNum($('predT').value), d = parseNum($('predD').value);
+      if (!isNum(t) || t < 0) { setMsg(msg, 'Please enter a valid future time.', 'error'); return; }
+      if (maxT !== null && t <= maxT) { setMsg(msg, 'The prediction time must be later than ' + fmt(maxT) + ' s (your last measurement).', 'error'); return; }
+      if (!isNum(d)) { setMsg(msg, 'Please enter your predicted ' + o.yNameLower + '.', 'error'); return; }
+      state.pred = { t: $('predT').value.trim(), d: $('predD').value.trim(), reason: $('reason').value };
+      state.predSaved = true;
+      setMsg(msg, '✓ Prediction saved: at ' + fmt(t) + ' s, ' + o.predSentence + ' ' + fmt(d) + ' ' + state.unit + '.', 'ok');
+      save(); refresh();
+    });
+
+    function tryUnlock2() {
+      const box = $('lock2'), msg = $('msg2'), input = $('pass2');
+      const pred = getPred();
+      if (!pred) { setMsg(msg, 'Save your prediction first.', 'error'); shake(box); return; }
+      const maxT = getMaxT(getPoints());
+      if (maxT !== null && pred.t <= maxT) { setMsg(msg, 'Your prediction time must be later than ' + fmt(maxT) + ' s.', 'error'); shake(box); return; }
+      if (input.value.trim() !== o.passwords.EXTEND) { setMsg(msg, 'Incorrect password. Please try again.', 'error'); shake(box); input.value = ''; return; }
+      input.value = ''; input.blur();
+      state.stage = 3; state.probeT = pred.t; state.viewMaxT = pred.t;
+      $('probeT').value = fmt(pred.t);
+      save(); refresh();
+      $('s3Results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    $('unlock2').addEventListener('click', tryUnlock2);
+    $('pass2').addEventListener('keydown', (e) => { if (e.key === 'Enter') tryUnlock2(); });
+
+    $('probeT').addEventListener('input', () => {
+      const v = parseNum($('probeT').value);
+      if (!isNum(v) || v < 0) return;
+      state.probeT = v;
+      if (v > state.viewMaxT) state.viewMaxT = Math.min(v, 100000);
+      renderResults(); draw();
+    });
+    $('backToPred').addEventListener('click', () => {
+      const p = getPred(); if (!p) return;
+      state.probeT = p.t; $('probeT').value = fmt(p.t); renderResults(); draw();
+    });
+    $('truthBtn').addEventListener('click', () => { state.showTruth = true; save(); refresh(); });
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (state.stage < 3 || !state.geom) return;
+      const g = state.geom, rect = canvas.getBoundingClientRect();
+      const px = e.clientX - rect.left;
+      if (px < g.L - 4 || px > g.W - g.R + 4) return;
+      let v = g.xMin + (px - g.L) / (g.W - g.L - g.R) * (g.xMax - g.xMin);
+      v = clamp(Math.round(v * 10) / 10, 0, g.xMax);
+      state.probeT = v; $('probeT').value = fmt(v);
+      renderResults(); draw();
+    });
+
+    function renderResults() {
+      if (state.stage < 3) return;
+      const pts = getPoints(), f = curFit(pts), pred = getPred(), u = state.unit;
+      $('modelWord').textContent = multi ? MODEL_SHORT[state.model].toLowerCase() + ' model' : 'best fit line';
+      if (!f) { $('probeOut').textContent = '–'; $('probeSpeed').textContent = ''; return; }
+      const ok = isNum(state.probeT);
+      $('probeOut').textContent = ok ? fmt(f.at(state.probeT), 1) : '–';
+      $('probeSpeed').textContent = ok ? 'Slope of the ' + shape() + ' here (speed) ≈ ' + fmt(f.slope(state.probeT), 1) + ' ' + u + '/s' : '';
+      o.models.forEach(m => {
+        const tile = $('tile-' + m); tile.classList.toggle('chosen', multi && m === state.model);
+        const chip = tile.querySelector('.chip'); if (chip) chip.hidden = m !== state.model;
+      });
+      if (!pred) return;
+      $('cmpT').textContent = fmt(pred.t);
+      $('cmpPred').textContent = fmt(pred.d, 1) + ' ' + u;
+      o.models.forEach(m => { const g = fitModel(pts, m); $('cmp-' + m).textContent = g ? fmt(g.at(pred.t), 1) + ' ' + u : '–'; });
+      const val = f.at(pred.t), diff = pred.d - val;
+      $('cmpDiff').textContent = fmt(Math.abs(diff), 1) + ' ' + u;
+      const fb = $('cmpFeedback');
+      const pct = Math.abs(val) > 1e-9 ? Math.abs(diff) / Math.abs(val) * 100 : null;
+      const what = multi ? 'your ' + MODEL_SHORT[state.model].toLowerCase() + ' model' : 'the best fit line';
+      fb.hidden = false;
+      if (pct !== null && pct <= 10) { fb.className = 'feedback good'; fb.textContent = 'Excellent! Your prediction is within about ' + fmt(pct, 0) + '% of ' + what + '.'; }
+      else if (pct !== null && pct <= 25) { fb.className = 'feedback mid'; fb.textContent = 'Good try – your prediction is about ' + fmt(pct, 0) + '% away from ' + what + '. ' + (diff > 0 ? 'It was a little too high.' : 'It was a little too low.'); }
+      else { fb.className = 'feedback far'; fb.textContent = 'Your prediction is quite different from ' + what + (pct !== null ? ' (about ' + fmt(pct, 0) + '% away)' : '') + '. Compare your method with how the ' + shape() + ' continues.'; }
+      const tf = truthFn();
+      if (state.showTruth && tf) {
+        $('truthOut').textContent = 'True height at ' + fmt(pred.t) + ' s ≈ ' + fmt(tf(pred.t), 0) + ' m';
+        $('truthBtn').hidden = true;
+      } else { $('truthOut').textContent = ''; $('truthBtn').hidden = false; }
+    }
+
+    function renderChecklist() {
+      const pts = getPoints();
+      const keys = o.think2.map((_, i) => 's2-' + i).concat(o.think3.map((_, i) => 's3-' + i));
+      const done = keys.filter(k => (state.answers[k] || '').trim()).length;
+      const items = [
+        [state.name.trim() && state.cls.trim(), 'Name and class'],
+        [pts.length >= o.minPoints, 'At least ' + o.minPoints + ' data points (' + pts.length + ')'],
+        [state.stage >= 2, multi ? 'Best fit model chosen' : 'Best fit line revealed'],
+        [state.predSaved, 'Prediction saved'],
+        [state.stage >= 3, 'Extended ' + (multi ? 'model' : 'line') + ' revealed'],
+        [done === keys.length, 'Think & discuss answers (' + done + '/' + keys.length + ')']
+      ];
+      $('checklist').innerHTML = items.map(([ok, t]) => '<li><span class="' + (ok ? 'y' : 'n') + '">' + (ok ? '✓' : '○') + '</span> ' + t + '</li>').join('');
+    }
+
+    /* ----- UI state ----- */
+    function refresh() {
+      const pts = getPoints(), f = curFit(pts), u = state.unit;
+      root.querySelectorAll('.u').forEach(el => { el.textContent = u; });
+
+      const ft = fixedT();
+      if (ft != null) {
+        $('predT').value = fmt(ft);
+        if (state.pred.t !== String(ft)) {
+          if (state.predSaved && state.stage < 3) state.predSaved = false;
+          state.pred.t = String(ft);
+        }
+        if ($('taskT')) $('taskT').textContent = fmt(ft);
+      }
+
+      const bad = root.querySelectorAll('input.cell.invalid').length;
+      let s = '<b>' + pts.length + '</b> data point' + (pts.length === 1 ? '' : 's') + ' plotted.';
+      if (bad) s += ' <span class="warn">' + bad + ' entr' + (bad === 1 ? 'y needs' : 'ies need') + ' checking (shown in red).</span>';
+      $('status').innerHTML = s;
+
+      [1, 2, 3].forEach(n => {
+        const el = $('step' + n);
+        el.classList.toggle('done', state.stage > n);
+        el.classList.toggle('active', state.stage === n);
+      });
+
+      $('s2Lock').hidden = state.stage >= 2;
+      $('s2Open').hidden = state.stage < 2;
+      $('fitWarn').textContent = (state.stage >= 2 && !f) ? 'This model cannot be drawn: check that you have enough points with different times.' : '';
+      $('details').textContent = state.showDetails ? 'Hide details' : 'Show what the graph tells us';
+      $('detailsBox').hidden = !(state.showDetails && f);
+      if (f) $('detailsBox').innerHTML = detailsHTML();
+
+      if (multi) {
+        $('modelSeg').querySelectorAll('[data-model]').forEach(b => b.classList.toggle('on', b.dataset.model === state.model));
+        $('fitInfo').innerHTML = o.models.map(m => {
+          const g = fitModel(pts, m), md = meanDist(pts, g);
+          return '<div class="' + (m === state.model ? 'chosen-row' : '') + '"><b>' + MODEL_SHORT[m] + ':</b> ' + eqStr(m, g, o.eqY, 't') +
+            '<br><span class="muted">Average distance of points from the ' + (m === 'linear' ? 'line' : 'curve') + ': <b>' + fmt(md, 1) + ' ' + u + '</b></span></div>';
+        }).join('') + '<div class="muted">A smaller average distance means a closer fit. Also ask: does the model make sense for a rocket?</div>';
+      }
+
+      const maxT = getMaxT(pts);
+      $('maxT').textContent = maxT === null ? '–' : fmt(maxT);
+      $('s3Locked').hidden = state.stage >= 2;
+      $('s3Body').hidden = state.stage < 2;
+      const lockPred = state.stage >= 3;
+      $('predT').disabled = lockPred || ft != null;
+      $('predD').disabled = lockPred; $('reason').disabled = lockPred;
+      $('savePred').hidden = lockPred;
+      $('s3Pass').hidden = state.stage >= 3;
+      $('s3Results').hidden = state.stage < 3;
+      $('pass2').disabled = !state.predSaved; $('unlock2').disabled = !state.predSaved;
+      const waitTxt = 'Save your prediction above to enable this.';
+      if (!state.predSaved && state.stage === 2 && !$('msg2').textContent) setMsg($('msg2'), waitTxt);
+      else if (state.predSaved && $('msg2').textContent === waitTxt) setMsg($('msg2'), '');
+      const tf = state.stage >= 3 ? truthFn() : null;
+      $('truthBox').hidden = !tf;
+      if (!tf) state.showTruth = false;
+
+      const pred = state.stage >= 2 ? getPred() : null;
+      $('kLine').hidden = !(state.stage >= 2 && f);
+      $('kLineT').textContent = 'Best fit ' + shape();
+      $('kExt').hidden = !(state.stage >= 3 && f);
+      $('kExtT').textContent = 'Extended ' + shape();
+      $('kProj').hidden = !(state.stage >= 3 && f);
+      $('kPred').hidden = !pred;
+      $('kTruth').hidden = !(state.showTruth && tf && pred);
+      $('hint').innerHTML = o.hints[state.stage];
+
+      renderResults();
+      renderChecklist();
+      draw();
+    }
+
+    /* ----- Drawing ----- */
+    function roundRect(c, x, y, w, h, r) {
+      c.beginPath(); c.moveTo(x + r, y); c.lineTo(x + w - r, y); c.quadraticCurveTo(x + w, y, x + w, y + r);
+      c.lineTo(x + w, y + h - r); c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      c.lineTo(x + r, y + h); c.quadraticCurveTo(x, y + h, x, y + h - r);
+      c.lineTo(x, y + r); c.quadraticCurveTo(x, y, x + r, y); c.closePath();
+    }
+    function labelBox(c, text, cx, cy, bg, align) {
+      c.font = '600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+      const w = c.measureText(text).width + 12, h = 20;
+      let x = align === 'right' ? cx - w : cx - w / 2; x = Math.max(2, x);
+      roundRect(c, x, cy - h / 2, w, h, 5); c.fillStyle = bg; c.fill();
+      c.fillStyle = '#fff'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(text, x + 6, cy + 0.5);
+    }
+
+    function renderChart(c, W, H) {
+      c.fillStyle = '#fff'; c.fillRect(0, 0, W, H);
+      const u = state.unit, pts = getPoints();
+      const f = state.stage >= 2 ? curFit(pts) : null;
+      const pred = state.stage >= 2 ? getPred() : null;
+      const tf = (state.stage >= 3 && state.showTruth) ? truthFn() : null;
+      const truthPt = (tf && pred) ? { t: pred.t, d: tf(pred.t) } : null;
+
+      const xs = pts.map(p => p.t), ys = pts.map(p => p.d);
+      if (pred) { xs.push(pred.t); ys.push(pred.d); }
+      if (truthPt) ys.push(truthPt.d);
+      if (state.stage >= 3 && f) xs.push(state.viewMaxT || 0);
+
+      const small = W < 480;
+      const L = small ? 60 : 74, R = small ? 16 : 28, T = 20, B = small ? 52 : 60;
+      const PW = W - L - R, PH = H - T - B;
+      const xMin = 0;
+      let xMaxRaw = xs.length ? Math.max.apply(null, xs.concat([0])) : 10;
+      if (xMaxRaw <= xMin) xMaxRaw = xMin + 5;
+      const xStep = niceStep((xMaxRaw - xMin) / Math.max(4, Math.floor(PW / 70)));
+      let xMax = Math.ceil(xMaxRaw / xStep - 1e-9) * xStep;
+      if (xMax - xMaxRaw < xStep * 0.25) xMax += xStep;
+
+      const tmin = pts.length ? Math.min.apply(null, pts.map(p => p.t)) : 0, tmax = getMaxT(pts);
+      if (f && pts.length) {
+        const a0 = state.stage >= 3 ? 0 : tmin, a1 = state.stage >= 3 ? xMax : tmax;
+        for (let i = 0; i <= 40; i++) ys.push(f.at(a0 + (a1 - a0) * i / 40));
+      }
+      let yMinRaw = ys.length ? Math.min.apply(null, ys.concat([0])) : 0;
+      let yMaxRaw = ys.length ? Math.max.apply(null, ys.concat([0])) : 100;
+      if (yMaxRaw - yMinRaw < 1e-9) yMaxRaw = yMinRaw + 10;
+      const yStep = niceStep((yMaxRaw - yMinRaw) / Math.max(4, Math.floor(PH / 55)));
+      let yMax = Math.ceil(yMaxRaw / yStep - 1e-9) * yStep;
+      if (yMax - yMaxRaw < yStep * 0.2) yMax += yStep;
+      const yMin = yMinRaw < 0 ? Math.floor(yMinRaw / yStep - 1e-9) * yStep : 0;
+
+      const X = (v) => L + (v - xMin) / (xMax - xMin) * PW;
+      const Y = (v) => T + PH - (v - yMin) / (yMax - yMin) * PH;
+
+      c.lineWidth = 1;
+      const xMinor = xStep / 5, yMinor = yStep / 5;
+      if (PW / ((xMax - xMin) / xMinor) > 7) { c.strokeStyle = COLORS.gridMinor; c.beginPath(); for (let v = xMin; v <= xMax + 1e-9; v += xMinor) { const x = Math.round(X(v)) + 0.5; c.moveTo(x, T); c.lineTo(x, T + PH); } c.stroke(); }
+      if (PH / ((yMax - yMin) / yMinor) > 7) { c.strokeStyle = COLORS.gridMinor; c.beginPath(); for (let v = yMin; v <= yMax + 1e-9; v += yMinor) { const y = Math.round(Y(v)) + 0.5; c.moveTo(L, y); c.lineTo(L + PW, y); } c.stroke(); }
+      c.strokeStyle = COLORS.grid; c.beginPath(); c.fillStyle = COLORS.text;
+      c.font = '12px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+      c.textAlign = 'center'; c.textBaseline = 'top';
+      for (let i = 0; ; i++) { const v = xMin + i * xStep; if (v > xMax + 1e-9) break; const x = Math.round(X(v)) + 0.5; c.moveTo(x, T); c.lineTo(x, T + PH); c.fillText(fmtTick(v), x, T + PH + 8); }
+      c.textAlign = 'right'; c.textBaseline = 'middle';
+      for (let i = 0; ; i++) { const v = yMin + i * yStep; if (v > yMax + 1e-9) break; const y = Math.round(Y(v)) + 0.5; c.moveTo(L, y); c.lineTo(L + PW, y); c.fillText(fmtTick(v), L - 8, y); }
+      c.stroke();
+
+      c.strokeStyle = COLORS.axis; c.lineWidth = 1.6; c.beginPath();
+      c.moveTo(L, T); c.lineTo(L, T + PH); c.lineTo(L + PW, T + PH);
+      if (yMin < 0) { const y0 = Math.round(Y(0)) + 0.5; c.moveTo(L, y0); c.lineTo(L + PW, y0); }
+      c.stroke();
+
+      c.fillStyle = '#26323f';
+      c.font = '600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+      c.textAlign = 'center'; c.textBaseline = 'bottom';
+      c.fillText(o.xAxis, L + PW / 2, H - 8);
+      c.save(); c.translate(15, T + PH / 2); c.rotate(-Math.PI / 2); c.textBaseline = 'middle';
+      c.fillText(o.yAxis + ' (' + u + ')', 0, 0); c.restore();
+
+      c.save(); c.beginPath(); c.rect(L, T, PW, PH); c.clip();
+      if (f && pts.length) {
+        const curve = (a, b) => { c.beginPath(); for (let i = 0; i <= 60; i++) { const x = a + (b - a) * i / 60; i ? c.lineTo(X(x), Y(f.at(x))) : c.moveTo(X(x), Y(f.at(x))); } c.stroke(); };
+        c.strokeStyle = COLORS.primary; c.lineWidth = 3; c.lineCap = 'round'; c.setLineDash([]);
+        curve(tmin, tmax);
+        if (state.stage >= 3) {
+          c.setLineDash([9, 7]); c.lineWidth = 2.6;
+          if (xMax > tmax) curve(tmax, xMax);
+          if (tmin > xMin) curve(xMin, tmin);
+          c.setLineDash([]);
+        }
+      }
+      let proj = null;
+      if (state.stage >= 3 && f && isNum(state.probeT)) {
+        const pt = state.probeT, yv = f.at(pt), px = X(pt), py = Y(yv);
+        c.strokeStyle = COLORS.accent; c.lineWidth = 2; c.setLineDash([6, 5]);
+        c.beginPath(); c.moveTo(px, T + PH); c.lineTo(px, py); c.lineTo(L, py); c.stroke(); c.setLineDash([]);
+        proj = { pt, yv, px, py };
+      }
+      if (pred) {
+        const x = X(pred.t), y = Y(pred.d), s = 8;
+        c.fillStyle = COLORS.purple; c.strokeStyle = '#fff'; c.lineWidth = 2;
+        c.beginPath(); c.moveTo(x, y - s); c.lineTo(x + s, y); c.lineTo(x, y + s); c.lineTo(x - s, y); c.closePath(); c.fill(); c.stroke();
+      }
+      if (truthPt) {
+        c.beginPath(); c.arc(X(truthPt.t), Y(truthPt.d), 8, 0, Math.PI * 2);
+        c.fillStyle = '#fff'; c.fill(); c.lineWidth = 3.5; c.strokeStyle = COLORS.curve; c.stroke();
+      }
+      pts.forEach(p => {
+        c.beginPath(); c.arc(X(p.t), Y(p.d), 6, 0, Math.PI * 2);
+        c.fillStyle = COLORS.navy; c.fill(); c.lineWidth = 2; c.strokeStyle = '#fff'; c.stroke();
+      });
+      if (proj) { c.beginPath(); c.arc(proj.px, proj.py, 7, 0, Math.PI * 2); c.fillStyle = COLORS.accent; c.fill(); c.lineWidth = 2.5; c.strokeStyle = '#fff'; c.stroke(); }
+      c.restore();
+
+      if (pred) {
+        const x = X(pred.t), y = Y(pred.d);
+        c.font = '600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+        c.fillStyle = COLORS.purple; c.textBaseline = 'middle';
+        const txt = 'Your prediction', tw = c.measureText(txt).width;
+        if (x + 14 + tw < W - 4) { c.textAlign = 'left'; c.fillText(txt, x + 13, y); } else { c.textAlign = 'right'; c.fillText(txt, x - 13, y); }
+      }
+      if (proj) {
+        if (proj.px >= L - 1 && proj.px <= L + PW + 1) labelBox(c, fmt(proj.pt) + ' s', proj.px, T + PH + 15, COLORS.accent);
+        if (proj.py >= T - 1 && proj.py <= T + PH + 1) labelBox(c, fmt(proj.yv, 1) + ' ' + u, L - 4, proj.py, COLORS.accent, 'right');
+      }
+      if (!pts.length) {
+        c.fillStyle = '#8a96a6'; c.font = '15px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+        c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(o.emptyMsg, L + PW / 2, T + PH / 2);
+      }
+      return { L, R, T, B, W, H, xMin, xMax };
+    }
+    function draw() {
+      const W = canvas.clientWidth, H = canvas.clientHeight;
+      if (!W || !H) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 3);
+      const cw = Math.round(W * dpr), ch = Math.round(H * dpr);
+      if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      state.geom = renderChart(ctx, W, H);
+    }
+    function exportChart() {
+      const EW = 760, EH = 500, c = document.createElement('canvas');
+      c.width = EW * 2; c.height = EH * 2;
+      const x = c.getContext('2d'); x.setTransform(2, 0, 0, 2, 0, 0);
+      renderChart(x, EW, EH);
+      return { c, EW, EH };
+    }
+
+    $('saveImg').addEventListener('click', () => {
+      draw();
+      const dpr = canvas.width / canvas.clientWidth, head = Math.round(44 * dpr);
+      const c = document.createElement('canvas'); c.width = canvas.width; c.height = canvas.height + head;
+      const x = c.getContext('2d');
+      x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+      x.fillStyle = '#0f2a4a'; x.font = '600 ' + Math.round(16 * dpr) + 'px -apple-system, Arial, sans-serif'; x.textBaseline = 'middle';
+      x.fillText(o.graphTitle + (state.name ? ' · ' + state.name : ''), 16 * dpr, head / 2);
+      x.drawImage(canvas, 0, head);
+      const a = document.createElement('a');
+      a.href = c.toDataURL('image/png');
+      a.download = o.id + '-graph.png';
+      document.body.appendChild(a); a.click(); a.remove();
+    });
+
+    /* ----- PDF export ----- */
+    function buildReport() {
+      const R = makeReport(), pts = getPoints(), u = state.unit;
+      R.banner(o.reportTitle, 'Homework submission · Form 2 Science · Theme: China Aerospace', o.reportColor);
+      R.info([['Name', state.name || '–'], ['Class', state.cls || '–'], ['Class no.', state.no || '–'], ['Date', new Date().toLocaleDateString()]]);
+      R.kv('Progress', 'Reached Step ' + state.stage + ' of 3' + (state.stage >= 3 ? ' (all steps completed)' : ''));
+      if (o.reportSetup) o.reportSetup().forEach(([k, v]) => R.kv(k, v));
+
+      R.h('1. Results table');
+      const rows = state.rows.filter(r => String(r.t).trim() || String(r.d).trim()).map((r, i) => [i + 1, r.t, r.d]);
+      if (rows.length) R.table(['#', 'Time (s)', o.yName + ' (' + u + ')'], rows, [50, 160, 200]);
+      else R.text('No data entered.', { color: '#5d6b7e' });
+
+      R.h('2. Graph');
+      const g = exportChart(); R.image(g.c, R.contentW, Math.round(R.contentW * g.EH / g.EW));
+      R.text('Dots: my data' + (state.stage >= 2 ? ' · Solid: best fit ' + shape() : '') + (state.stage >= 3 ? ' · Dashed: extended ' + shape() + ' · Diamond: my prediction' : ''), { size: 11, color: '#5d6b7e' });
+
+      R.h('3. Best fit ' + (multi ? 'model' : 'line'));
+      if (state.stage < 2) R.text('Not completed yet.', { color: '#5d6b7e' });
+      else {
+        if (multi) {
+          R.kv('Model chosen', MODEL_LABEL[state.model]);
+          o.models.forEach(m => { const f = fitModel(pts, m); R.kv(MODEL_SHORT[m] + ' model', f ? eqStr(m, f, o.eqY, 't') + '   (average distance from points: ' + fmt(meanDist(pts, f), 1) + ' ' + u + ')' : '–'); });
+        } else R.kv('Equation of best fit line', eqStr('linear', fit(pts), o.eqY, 't'));
+        const d = detailsHTML(); if (d) R.text(strip(d.replace(/<br>|<\/h3>|<div/g, (m) => m === '<div' ? '\n<div' : m + '\n')), { size: 12 });
+      }
+
+      R.h('4. Prediction');
+      if (o.fixedTask) R.text(strip(o.fixedTask.replace('{T}', fmt(fixedT()))), { weight: 600 });
+      const pred = getPred();
+      if (state.stage < 2) R.text('Not completed yet.', { color: '#5d6b7e' });
+      else if (!pred) R.text('Prediction not saved yet.', { color: '#5d6b7e' });
+      else {
+        R.kv('My prediction', 'At ' + fmt(pred.t) + ' s, ' + o.yNameLower + ' = ' + fmt(pred.d, 1) + ' ' + u);
+        R.kv('My method', state.pred.reason.trim() || '(not written)');
+        if (state.stage >= 3) {
+          const f = curFit(pts);
+          if (f) {
+            R.kv(multi ? 'From my ' + MODEL_SHORT[state.model].toLowerCase() + ' model' : 'From the best fit line', fmt(f.at(pred.t), 1) + ' ' + u);
+            R.kv('Difference', fmt(Math.abs(pred.d - f.at(pred.t)), 1) + ' ' + u);
+          }
+          if (multi) o.models.filter(m => m !== state.model).forEach(m => { const h = fitModel(pts, m); if (h) R.kv(MODEL_SHORT[m] + ' model gives', fmt(h.at(pred.t), 1) + ' ' + u); });
+          const tf = truthFn(); if (state.showTruth && tf) R.kv('True height (simulation)', fmt(tf(pred.t), 0) + ' m');
+        }
+      }
+
+      R.h('5. Think & discuss');
+      const qs = o.think2.map((q, i) => ['s2-' + i, q]).concat(o.think3.map((q, i) => ['s3-' + i, q]));
+      qs.forEach(([k, q], i) => { R.text('Q' + (i + 1) + '. ' + strip(q), { weight: 700, size: 12.5, after: 3 }); R.answer(state.answers[k]); });
+
+      return R.finish(o.reportTitle + ' · ' + (state.name || '') + ' ' + (state.cls || '') + (state.no ? ' (' + state.no + ')' : ''));
+    }
+    $('pdf').addEventListener('click', () => {
+      const msg = $('pdfMsg');
+      if (!state.name.trim()) { setMsg(msg, 'Please type your name (and class) in Step 1 first.', 'error'); $('name').focus(); return; }
+      try {
+        const pages = buildReport();
+        const blob = makePDF(pages.map(jpegOf));
+        const safe = (s) => String(s || '').trim().replace(/[\\/:*?"<>|\s]+/g, '_');
+        const name = [o.fileTag, safe(state.cls), safe(state.no), safe(state.name)].filter(Boolean).join('_') + '.pdf';
+        deliverPDF(blob, name, msg);
+      } catch (e) { setMsg(msg, 'Sorry, the PDF could not be created (' + e.message + ').', 'error'); }
+    });
+
+    function syncInputs() {
+      ['name', 'cls', 'no'].forEach(k => { $(k).value = state[k]; });
+      if ($('unit')) $('unit').value = state.unit;
+      $('predT').value = state.pred.t; $('predD').value = state.pred.d; $('reason').value = state.pred.reason;
+      if (state.stage >= 3 && isNum(state.probeT)) $('probeT').value = fmt(state.probeT);
+      root.querySelectorAll('textarea.ans').forEach(t => { t.value = state.answers[t.dataset.q] || ''; });
+    }
+
+    load();
+    if (!state.rows.length && !recall(o.storageKey)) state.rows = o.defaultRows();
+    syncInputs(); renderTable(); refresh();
+    if (window.ResizeObserver) new ResizeObserver(() => draw()).observe($('chartWrap'));
+    window.addEventListener('resize', draw);
+    window.addEventListener('orientationchange', () => setTimeout(draw, 250));
+
+    return {
+      refresh,
+      addPoint(t, d) {
+        state.rows = state.rows.filter(r => String(r.t).trim() !== '' || String(r.d).trim() !== '');
+        state.rows.push({ t: fmt(t, 1), d: fmt(d, 1) });
+        const key = (r) => { const v = parseNum(r.t); return isNum(v) ? v : Infinity; };
+        state.rows.sort((a, b) => key(a) - key(b));
+        renderTable(); save(); refresh();
+      },
+      reset() {
+        try { localStorage.removeItem(o.storageKey); } catch (e) {}
+        Object.assign(state, { rows: o.defaultRows(), unit: o.units[0], name: '', cls: '', no: '', stage: 1, model: o.models[0],
+          pred: { t: '', d: '', reason: '' }, predSaved: false, answers: {}, probeT: null, viewMaxT: 0, showDetails: false, showTruth: false });
+        syncInputs(); renderTable();
+        ['msg1', 'msg2', 'predMsg', 'pdfMsg'].forEach(id => setMsg($(id), ''));
+        refresh();
+      }
+    };
+  }
+
+  /* =====================================================================
+     VIDEO MEASUREMENT TOOL (Part B)
+     ===================================================================== */
+  function rnd(i) { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+
+  function createTool() {
+    const el = (id) => document.getElementById(id);
+    const stage = el('vtStage'), media = el('vtMedia'), ov = el('vtOverlay'), octx = ov.getContext('2d'), msgEl = el('vtMsg');
+    const KEY = 'bfl.tool.v2';
+    const ts = { lines: { ground: 0.86, ref: 0.4, rocket: 0.75 }, ruler: { x: 0.04, zero: 0.86 }, liftoffBy: { yt: null, file: null, sim: null }, source: CONFIG.DEFAULT_SOURCE };
+    const saved = recall(KEY);
+    if (saved) {
+      if (saved.lines) Object.assign(ts.lines, saved.lines);
+      if (saved.ruler) Object.assign(ts.ruler, saved.ruler);
+      if (saved.liftoffBy) Object.assign(ts.liftoffBy, saved.liftoffBy);
+      if (['yt', 'file', 'sim'].indexOf(saved.source) >= 0) ts.source = saved.source;
+    }
+    ts.liftoffBy.file = null;
+    const saveT = () => store(KEY, ts);
+    const DIV = 0.05, RULER_DIVS = 20;
+    const r1 = (v) => Math.round(v * 10) / 10;
+    let player = null, timer = null, started = false, fileName = '';
+
+    function ref() { return ts.source === 'sim' ? { name: 'Launch tower', h: SIM.TOWER } : { name: settings.refName || 'Reference object', h: +settings.refH || 0 }; }
+    function showMsg(t) { msgEl.textContent = t; msgEl.hidden = false; }
+    function showHTML(h) { msgEl.innerHTML = h; msgEl.hidden = false; }
+    function hideMsg() { msgEl.hidden = true; }
+    msgEl.addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (b) setSource(b.dataset.go); });
+
+    /* ---- Lines & ruler handles ---- */
+    const LINES = [
+      { k: 'ground', color: '#16a34a', label: () => 'Ground', right: 8 },
+      { k: 'ref', color: '#2563eb', label: () => ref().name + ' top', right: 8 },
+      { k: 'rocket', color: '#ea580c', label: () => 'Rocket base', right: 60 }
+    ];
+    LINES.forEach(Ln => {
+      const g = document.createElement('div');
+      g.className = 'grip'; g.style.background = Ln.color; g.style.right = Ln.right + 'px'; g.textContent = '↕';
+      g.setAttribute('aria-label', 'Drag line');
+      el('vtGrips').appendChild(g); Ln.el = g;
+      g.addEventListener('pointerdown', (e) => { e.preventDefault(); try { g.setPointerCapture(e.pointerId); } catch (_) {} Ln.drag = true; });
+      g.addEventListener('pointermove', (e) => {
+        if (!Ln.drag) return;
+        const r = stage.getBoundingClientRect();
+        ts.lines[Ln.k] = clamp((e.clientY - r.top) / r.height, 0.01, 0.99); layout();
+      });
+      const end = () => { if (Ln.drag) { Ln.drag = false; saveT(); } };
+      g.addEventListener('pointerup', end); g.addEventListener('pointercancel', end);
+    });
+    const rg = document.createElement('div'); rg.className = 'rgrip'; el('vtGrips').appendChild(rg);
+    let rd = null;
+    const rulerW = (W) => W < 560 ? 32 : 40;
+    rg.addEventListener('pointerdown', (e) => { e.preventDefault(); try { rg.setPointerCapture(e.pointerId); } catch (_) {} rd = { x: e.clientX, y: e.clientY, rx: ts.ruler.x, rz: ts.ruler.zero }; });
+    rg.addEventListener('pointermove', (e) => {
+      if (!rd) return;
+      const r = stage.getBoundingClientRect();
+      ts.ruler.x = clamp(rd.rx + (e.clientX - rd.x) / r.width, 0, 1 - rulerW(r.width) / r.width);
+      ts.ruler.zero = clamp(rd.rz + (e.clientY - rd.y) / r.height, 0.15, 1);
+      layout();
+    });
+    const rEnd = () => { if (rd) { rd = null; saveT(); } };
+    rg.addEventListener('pointerup', rEnd); rg.addEventListener('pointercancel', rEnd);
+
+    const reading = (y) => (ts.ruler.zero - y) / DIV;
+    function measure() {
+      const g = r1(reading(ts.lines.ground)), t = r1(reading(ts.lines.ref)), k = r1(reading(ts.lines.rocket));
+      const refDiv = r1(t - g), rockDiv = r1(k - g), R = ref();
+      const ratio = (refDiv > 0 && R.h > 0) ? R.h / refDiv : null;
+      return { g, t, k, refDiv, rockDiv, ratio, height: ratio != null ? rockDiv * ratio : null, R };
+    }
+
+    function layout() {
+      const W = stage.clientWidth;
+      LINES.forEach(Ln => { Ln.el.style.top = (ts.lines[Ln.k] * 100) + '%'; });
+      rg.style.left = (ts.ruler.x * 100) + '%'; rg.style.width = rulerW(W) + 'px';
+      rg.style.top = '0%'; rg.style.height = (ts.ruler.zero * 100) + '%';
+      drawOverlay(); updateReadout();
+    }
+
+    function drawOverlay() {
+      const W = stage.clientWidth, H = stage.clientHeight; if (!W || !H) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 3);
+      if (ov.width !== Math.round(W * dpr) || ov.height !== Math.round(H * dpr)) { ov.width = Math.round(W * dpr); ov.height = Math.round(H * dpr); }
+      octx.setTransform(dpr, 0, 0, dpr, 0, 0); octx.clearRect(0, 0, W, H);
+      const rw = rulerW(W), rx = ts.ruler.x * W, zy = ts.ruler.zero * H, dp = DIV * H;
+      const top = Math.max(0, zy - RULER_DIVS * dp);
+      octx.fillStyle = 'rgba(255,232,160,0.9)'; octx.fillRect(rx, top, rw, zy - top + 4);
+      octx.strokeStyle = '#7a5a12'; octx.lineWidth = 1; octx.strokeRect(rx + 0.5, top + 0.5, rw - 1, zy - top + 3);
+      octx.font = '700 11px -apple-system, Arial, sans-serif'; octx.fillStyle = '#3d2c05'; octx.textAlign = 'left'; octx.textBaseline = 'middle';
+      octx.beginPath();
+      for (let i = 0; i <= RULER_DIVS * 2; i++) {
+        const v = i / 2, y = Math.round(zy - v * dp) + 0.5; if (y < 0) break;
+        const major = i % 2 === 0;
+        octx.moveTo(rx + rw, y); octx.lineTo(rx + rw - (major ? 14 : 8), y);
+        if (major && (dp >= 14 || v % 2 === 0) && y > 6 && y < H - 4) octx.fillText(String(v), rx + 4, y);
+      }
+      octx.strokeStyle = '#3d2c05'; octx.stroke();
+      LINES.forEach(Ln => {
+        const y = ts.lines[Ln.k] * H;
+        octx.lineWidth = 4; octx.strokeStyle = 'rgba(0,0,0,.45)'; octx.beginPath(); octx.moveTo(0, y); octx.lineTo(W, y); octx.stroke();
+        octx.lineWidth = 2; octx.strokeStyle = Ln.color; octx.beginPath(); octx.moveTo(0, y); octx.lineTo(W, y); octx.stroke();
+        const txt = Ln.label() + ' · ' + fmt(r1(reading(ts.lines[Ln.k])), 1);
+        octx.font = '700 12px -apple-system, Arial, sans-serif';
+        const tw = octx.measureText(txt).width + 12, lx = rx + rw + 8, ly = y < 26 ? y + 4 : y - 24;
+        octx.fillStyle = Ln.color; octx.beginPath();
+        if (octx.roundRect) octx.roundRect(lx, ly, tw, 20, 5); else octx.rect(lx, ly, tw, 20);
+        octx.fill(); octx.fillStyle = '#fff'; octx.textBaseline = 'middle'; octx.fillText(txt, lx + 6, ly + 10.5);
+      });
+    }
+
+    function updateReadout() {
+      const m = measure(), R = m.R;
+      el('vtGiven').innerHTML = 'Given: The <b>' + esc(R.name.toLowerCase()) + '</b> is <b>' + fmt(R.h) + ' m</b> tall.';
+      let h = '<div><span class="dotc" style="background:#2563eb"></span>' + esc(R.name) + ' on screen: <b>' + fmt(m.t, 1) + ' − ' + fmt(m.g, 1) + ' = ' + fmt(m.refDiv, 1) + '</b> divisions</div>';
+      if (m.ratio == null) {
+        h += '<div style="color:var(--red)">Move the blue line <b>above</b> the green line (top of the ' + esc(R.name.toLowerCase()) + ').</div>';
+      } else {
+        h += '<div>Ratio: 1 division = ' + fmt(R.h) + ' ÷ ' + fmt(m.refDiv, 1) + ' = <b>' + fmt(m.ratio, 2) + ' m</b></div>' +
+             '<div><span class="dotc" style="background:#ea580c"></span>Rocket base above ground: <b>' + fmt(m.k, 1) + ' − ' + fmt(m.g, 1) + ' = ' + fmt(m.rockDiv, 1) + '</b> divisions</div>' +
+             '<div>Height = ' + fmt(m.rockDiv, 1) + ' × ' + fmt(m.ratio, 2) + ' = <span class="res">' + fmt(m.height, 1) + ' m</span></div>';
+      }
+      el('vtReadout').innerHTML = h;
+    }
+
+    function clock(s) {
+      s = Math.max(0, Math.round((s || 0) * 10) / 10);
+      const hr = Math.floor(s / 3600), mi = Math.floor((s % 3600) / 60), se = s - hr * 3600 - mi * 60;
+      const ss = (se < 10 ? '0' : '') + se.toFixed(1);
+      return hr ? hr + ':' + (mi < 10 ? '0' : '') + mi + ':' + ss : mi + ':' + ss;
+    }
+    function tick() {
+      const Lf = ts.liftoffBy[ts.source];
+      if (!player) { el('vtVTime').textContent = '–'; el('vtT').textContent = 'not set'; el('vtPlay').textContent = '▶ Play'; return; }
+      const vt = player.time();
+      el('vtVTime').textContent = clock(vt);
+      el('vtT').textContent = Lf == null ? 'not set' : fmt(r1(vt - Lf), 1) + ' s';
+      el('vtPlay').textContent = player.paused() ? '▶ Play' : '❚❚ Pause';
+    }
+
+    /* ---- YouTube (with referrer fix for error 153) ---- */
+    let ytPromise = null;
+    function loadYT() {
+      if (window.YT && window.YT.Player) return Promise.resolve();
+      if (ytPromise) return ytPromise;
+      ytPromise = new Promise((res, rej) => {
+        const prev = window.onYouTubeIframeAPIReady;
+        window.onYouTubeIframeAPIReady = function () { if (typeof prev === 'function') prev(); res(); };
+        const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.async = true;
+        s.onerror = () => { ytPromise = null; rej(new Error('load')); };
+        document.head.appendChild(s);
+        setTimeout(() => { if (!(window.YT && window.YT.Player)) { ytPromise = null; rej(new Error('timeout')); } }, 15000);
+      });
+      return ytPromise;
+    }
+    function ytHelp(code) {
+      const watch = 'https://www.youtube.com/watch?v=' + encodeURIComponent(settings.yt) + (settings.start ? '&t=' + Math.floor(settings.start) + 's' : '');
+      let t;
+      if (code === 'local') t = '<b>YouTube cannot play inside this page because it was opened as a file</b> (not from a web address). YouTube blocks this (error 153).<br>Teacher: put this page on a website (https://…) and open the link in Safari.';
+      else if (code === 152 || code === 153) t = '<b>YouTube blocked the video (error ' + code + ').</b> This happens when the page is opened as a file or inside another app (e.g. a file viewer, Google Classroom, Teams).<br>Open the page in <b>Safari</b> from an https:// link.';
+      else if (code === 101 || code === 150) t = '<b>The owner of this video does not allow it to be played on other websites.</b><br>Teacher: choose another video in Teacher setup.';
+      else if (code === 100) t = '<b>This video was not found</b> (it may be private or removed).<br>Teacher: choose another video in Teacher setup.';
+      else if (code === 'net') t = '<b>Could not connect to YouTube.</b> Check the internet connection.';
+      else t = '<b>This video cannot be played here (error ' + esc(code) + ').</b>';
+      showHTML('<div>' + t + '</div><div style="margin-top:8px">Or choose another option:</div><div class="btn-row">' +
+        '<button class="btn btn-secondary" type="button" data-go="file">📁 Video file</button>' +
+        '<button class="btn btn-secondary" type="button" data-go="sim">🧪 Practice simulation</button>' +
+        '<a class="btn btn-secondary" href="' + watch + '" target="_blank" rel="noopener">Watch on YouTube ↗</a></div>');
+    }
+    function makeYT() {
+      if (!/^https?:$/.test(location.protocol)) { ytHelp('local'); return null; }
+      const params = new URLSearchParams({
+        enablejsapi: '1', playsinline: '1', rel: '0', fs: '0', iv_load_policy: '3', controls: '1',
+        start: String(Math.floor(settings.start || 0)), origin: location.origin, widget_referrer: location.href.split('#')[0]
+      });
+      const ifr = document.createElement('iframe');
+      ifr.id = 'ytp' + Date.now();
+      ifr.title = 'Rocket launch video';
+      ifr.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+      ifr.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; web-share');
+      ifr.setAttribute('allowfullscreen', '');
+      ifr.src = 'https://www.youtube.com/embed/' + encodeURIComponent(settings.yt) + '?' + params.toString();
+      media.appendChild(ifr);
+      let yp = null, ready = false, dead = false, playing = false;
+      showMsg('Loading video…');
+      const slow = setTimeout(() => { if (!ready && !dead) ytHelp('net'); }, 20000);
+      loadYT().then(() => {
+        if (dead) return;
+        yp = new YT.Player(ifr.id, {
+          events: {
+            onReady: () => { ready = true; clearTimeout(slow); hideMsg(); },
+            onStateChange: (e) => { if (e.data === 1) playing = true; else if (e.data === 2 || e.data === 0 || e.data === 5) playing = false; },
+            onError: (e) => { clearTimeout(slow); ytHelp(e.data); }
+          }
+        });
+      }).catch(() => { clearTimeout(slow); ytHelp('net'); });
+      return {
+        play() { if (ready) yp.playVideo(); }, pause() { if (ready) yp.pauseVideo(); },
+        paused: () => !playing, time: () => (ready ? (yp.getCurrentTime() || 0) : 0),
+        seek(t) { if (ready) yp.seekTo(Math.max(0, t), true); },
+        destroy() { dead = true; clearTimeout(slow); try { if (yp) yp.destroy(); } catch (e) {} media.innerHTML = ''; }
+      };
+    }
+
+    /* ---- Video file (from iPad or direct link) ---- */
+    function makeFile(src) {
+      const v = document.createElement('video');
+      v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', ''); v.preload = 'auto'; v.muted = true;
+      const isBlob = typeof src !== 'string';
+      v.src = isBlob ? URL.createObjectURL(src) : src; media.appendChild(v);
+      showMsg('Loading video…');
+      v.addEventListener('loadeddata', () => { hideMsg(); if (v.currentTime === 0) { try { v.currentTime = 0.001; } catch (e) {} } });
+      v.addEventListener('error', () => showMsg(isBlob ? 'This video cannot be played. Try an MP4 (H.264) or MOV file.' : 'The video link could not be played. It must be a direct link to an .mp4 file.'));
+      return {
+        play() { const p = v.play(); if (p && p.catch) p.catch(() => {}); }, pause() { v.pause(); },
+        paused: () => v.paused, time: () => v.currentTime || 0,
+        seek(t) { const d = isFinite(v.duration) ? v.duration : t; v.currentTime = clamp(t, 0, d); },
+        destroy() { v.pause(); if (isBlob) URL.revokeObjectURL(v.src); media.innerHTML = ''; }
+      };
+    }
+
+    /* ---- Practice simulation (physics model) ---- */
+    function makeSim() {
+      const c = document.createElement('canvas'); media.appendChild(c);
+      const g = c.getContext('2d');
+      let t = 0, playing = false, last = 0, raf = 0;
+      function frame(now) {
+        if (!playing) return;
+        t = Math.min(SIM.DUR, t + (now - last) / 1000); last = now;
+        if (t >= SIM.DUR) playing = false;
+        render(); if (playing) raf = requestAnimationFrame(frame);
+      }
+      function render() {
+        const W = c.clientWidth, H = c.clientHeight; if (!W || !H) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
+        g.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const gy = H * 0.9, k = (gy - H * 0.02) / SIM.VIEW, cx = W * 0.58;
+        const X = (m) => cx + m * k, Y = (m) => gy - m * k;
+        const h = simHeight(t), s = t - SIM.LIFTOFF, ign = s > -1.0;
+        const fl = 0.85 + 0.12 * Math.sin(t * 61) + 0.06 * Math.sin(t * 23.7);
+
+        const sg = g.createLinearGradient(0, 0, 0, gy);
+        sg.addColorStop(0, '#060f20'); sg.addColorStop(0.55, '#172d4d'); sg.addColorStop(0.86, '#3f5a7d'); sg.addColorStop(1, '#a47c62');
+        g.fillStyle = sg; g.fillRect(0, 0, W, gy);
+        for (let i = 0; i < 80; i++) { g.globalAlpha = 0.25 + 0.55 * rnd(i + 600); g.fillStyle = '#fff'; g.fillRect(rnd(i) * W, rnd(i + 300) * gy * 0.6, 1.3, 1.3); }
+        g.globalAlpha = 1;
+        g.fillStyle = '#27324a'; g.beginPath(); g.moveTo(0, gy);
+        for (let i = 0; i <= 30; i++) g.lineTo(i / 30 * W, gy - H * (0.03 + 0.04 * rnd(i + 900)));
+        g.lineTo(W, gy); g.closePath(); g.fill();
+        const gg = g.createLinearGradient(0, gy, 0, H); gg.addColorStop(0, '#5b4c3b'); gg.addColorStop(1, '#2a221b');
+        g.fillStyle = gg; g.fillRect(0, gy, W, H - gy);
+        for (let i = 0; i < 12; i++) { g.fillStyle = 'rgba(255,214,140,.9)'; g.fillRect(rnd(i + 50) * W, gy - 2 - rnd(i + 70) * 3, 2, 2); }
+        g.fillStyle = '#454b56'; g.fillRect(X(-24), Y(1.2), 48 * k, 1.2 * k + 2);
+
+        if (ign) {
+          const inten = s < 0 ? (s + 1) : 1;
+          g.save(); g.globalCompositeOperation = 'lighter';
+          const rad = (90 + Math.min(h, 150) * 0.5) * k * fl;
+          const glow = g.createRadialGradient(X(0), Y(h), 0, X(0), Y(h), rad * 2.2);
+          glow.addColorStop(0, 'rgba(255,200,110,' + (0.55 * inten) + ')'); glow.addColorStop(1, 'rgba(255,120,40,0)');
+          g.fillStyle = glow; g.fillRect(0, 0, W, H); g.restore();
+        }
+
+        const tl = -17, tr = -7;
+        g.strokeStyle = '#8d96a3'; g.lineWidth = Math.max(1, k * 0.6);
+        g.beginPath();
+        g.moveTo(X(tl), Y(0)); g.lineTo(X(tl), Y(SIM.TOWER)); g.moveTo(X(tr), Y(0)); g.lineTo(X(tr), Y(SIM.TOWER));
+        for (let m = 0; m < SIM.TOWER - 0.1; m += 7) {
+          const m2 = Math.min(SIM.TOWER, m + 7);
+          g.moveTo(X(tl), Y(m)); g.lineTo(X(tr), Y(m2)); g.moveTo(X(tr), Y(m)); g.lineTo(X(tl), Y(m2));
+        }
+        g.stroke();
+        g.strokeStyle = '#b8c0ca'; g.lineWidth = Math.max(1.2, k * 0.9); g.beginPath();
+        for (let m = 0; m <= SIM.TOWER + 0.01; m += 14) { g.moveTo(X(tl - 1), Y(m)); g.lineTo(X(tr + 1), Y(m)); }
+        g.moveTo(X(tl - 1.5), Y(SIM.TOWER)); g.lineTo(X(tr + 1.5), Y(SIM.TOWER)); g.stroke();
+        g.fillStyle = '#7d8693';
+        [22, 48].forEach(m => g.fillRect(X(tr), Y(m + 1.5), 3.5 * k, 1.5 * k));
+        if (Math.floor(t * 1.5) % 2 === 0) { g.fillStyle = '#ff3b3b'; g.fillRect(X(tl) - 1.5, Y(SIM.TOWER) - 3, 3, 3); g.fillRect(X(tr) - 1.5, Y(SIM.TOWER) - 3, 3, 3); }
+
+        if (t > SIM.LIFTOFF - 1.0) {
+          const START = SIM.LIFTOFF - 1.0, RATE = 0.06;
+          const n = Math.min(520, Math.floor((t - START) / RATE));
+          for (let i = 0; i <= n; i++) {
+            const bt = START + i * RATE, age = t - bt; if (age > 24 || age < 0) continue;
+            const hb = simHeight(bt);
+            let x, y, r, a;
+            if (hb < 4) {
+              const dir = rnd(i) < 0.5 ? -1 : 1;
+              x = dir * (10 + (12 + 22 * rnd(i + 1)) * (1 - Math.exp(-age / 2.5)) * 3);
+              y = 3 + age * 1.6 * rnd(i + 2);
+              r = 5 + Math.min(age * 5, 34) * (0.6 + 0.4 * rnd(i + 3)); a = 0.5 * Math.exp(-age / 10);
+            } else {
+              x = (rnd(i) - 0.5) * 3 + age * 1.3; y = hb - 6 - age * 0.4;
+              r = 2.2 + Math.min(age * 2.2, 22); a = 0.42 * Math.exp(-age / 7);
+            }
+            const lit = clamp(1 - Math.abs(y - h) / 45, 0, 1);
+            g.fillStyle = 'rgba(' + (205 + 50 * lit | 0) + ',' + (198 - 25 * lit | 0) + ',' + (188 - 70 * lit | 0) + ',' + a.toFixed(3) + ')';
+            g.beginPath(); g.arc(X(x), Y(y), Math.max(1, r * k), 0, Math.PI * 2); g.fill();
+          }
+        }
+
+        const body = g.createLinearGradient(X(-1.9), 0, X(1.9), 0);
+        body.addColorStop(0, '#ffffff'); body.addColorStop(0.55, '#dfe4ea'); body.addColorStop(1, '#8f99a6');
+        const box = (x0, m0, x1, m1) => g.fillRect(X(x0), Y(h + m1), (x1 - x0) * k, (m1 - m0) * k);
+        g.fillStyle = body;
+        box(-1.675, 0, 1.675, 40);
+        g.beginPath(); g.moveTo(X(-1.9), Y(h + 40)); g.lineTo(X(-1.9), Y(h + 51)); g.lineTo(X(-0.9), Y(h + 54)); g.lineTo(X(0.9), Y(h + 54)); g.lineTo(X(1.9), Y(h + 51)); g.lineTo(X(1.9), Y(h + 40)); g.closePath(); g.fill();
+        g.beginPath(); g.moveTo(X(-0.4), Y(h + 54)); g.lineTo(X(-0.15), Y(h + 58.3)); g.lineTo(X(0.15), Y(h + 58.3)); g.lineTo(X(0.4), Y(h + 54)); g.closePath(); g.fill();
+        [-2.8, 2.8].forEach(cxm => {
+          const bg2 = g.createLinearGradient(X(cxm - 1.125), 0, X(cxm + 1.125), 0);
+          bg2.addColorStop(0, '#f6f8fa'); bg2.addColorStop(1, '#8f99a6'); g.fillStyle = bg2;
+          box(cxm - 1.125, 0, cxm + 1.125, 13.3);
+          g.beginPath(); g.moveTo(X(cxm - 1.125), Y(h + 13.3)); g.lineTo(X(cxm), Y(h + 15.7)); g.lineTo(X(cxm + 1.125), Y(h + 13.3)); g.closePath(); g.fill();
+        });
+        g.fillStyle = '#3a3f47'; box(-1.675, 27.6, 1.675, 28.6);
+        g.fillStyle = '#c8102e'; box(-1.675, 33, 1.675, 34.4);
+
+        if (ign) {
+          const Lm = (s < 0 ? 7 * (s + 1) : 12 + Math.min(s * 3, 28)) * fl;
+          g.save(); g.beginPath(); g.rect(0, 0, W, gy); g.clip(); g.globalCompositeOperation = 'lighter';
+          [-2.8, 0, 2.8].forEach(xm => {
+            const fg = g.createLinearGradient(0, Y(h), 0, Y(h - Lm));
+            fg.addColorStop(0, 'rgba(255,252,235,1)'); fg.addColorStop(0.25, 'rgba(255,214,110,.95)'); fg.addColorStop(0.6, 'rgba(255,125,35,.7)'); fg.addColorStop(1, 'rgba(255,60,0,0)');
+            g.fillStyle = fg; g.beginPath();
+            g.moveTo(X(xm - 1.1), Y(h));
+            g.quadraticCurveTo(X(xm - 1.6), Y(h - Lm * 0.45), X(xm), Y(h - Lm));
+            g.quadraticCurveTo(X(xm + 1.6), Y(h - Lm * 0.45), X(xm + 1.1), Y(h));
+            g.closePath(); g.fill();
+          });
+          g.restore();
+        }
+        g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(8, 8, Math.min(W - 16, 380), 22);
+        g.fillStyle = '#fff'; g.font = '600 12px -apple-system, Arial, sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'left';
+        g.fillText('PRACTICE SIMULATION · physics model, not real footage', 14, 19.5);
+      }
+      setTimeout(render, 0);
+      return {
+        play() { if (playing) return; if (t >= SIM.DUR) t = 0; playing = true; last = performance.now(); raf = requestAnimationFrame(frame); },
+        pause() { playing = false; cancelAnimationFrame(raf); render(); },
+        paused: () => !playing, time: () => t,
+        seek(x) { t = clamp(x, 0, SIM.DUR); render(); },
+        render,
+        destroy() { playing = false; cancelAnimationFrame(raf); media.innerHTML = ''; }
+      };
+    }
+
+    function setSource(src) {
+      if (player) { player.destroy(); player = null; }
+      media.innerHTML = ''; hideMsg();
+      ts.source = src; saveT();
+      document.querySelectorAll('#vtSeg [data-src]').forEach(b => b.classList.toggle('on', b.dataset.src === src));
+      el('vtFileRow').hidden = src !== 'file';
+      el('vtUseUrl').hidden = !settings.videoUrl;
+      if (src === 'yt') player = makeYT();
+      else if (src === 'sim') player = makeSim();
+      else if (settings.videoUrl) { player = makeFile(settings.videoUrl); fileName = "Teacher's video link"; el('vtFileName').textContent = fileName; ts.liftoffBy.file = null; }
+      else { fileName = ''; el('vtFileName').textContent = ''; showMsg('Tap “Choose video on this iPad” above to pick a launch video (MP4 or MOV).'); }
+      layout(); tick();
+      if (window.labs && window.labs.apply) window.labs.apply.refresh();
+    }
+
+    el('vtSeg').addEventListener('click', (e) => { const b = e.target.closest('[data-src]'); if (b && b.dataset.src !== ts.source) setSource(b.dataset.src); });
+    el('vtFile').addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0]; if (!f) return;
+      if (player) player.destroy();
+      media.innerHTML = ''; hideMsg(); player = makeFile(f); ts.liftoffBy.file = null;
+      fileName = f.name; el('vtFileName').textContent = f.name; e.target.value = '';
+      layout(); tick();
+    });
+    el('vtUseUrl').addEventListener('click', () => setSource('file'));
+    el('vtPlay').addEventListener('click', () => { if (!player) return; if (player.paused()) player.play(); else player.pause(); setTimeout(tick, 60); });
+    document.querySelectorAll('[data-step]').forEach(b => b.addEventListener('click', () => {
+      if (!player) return; player.pause(); player.seek(player.time() + parseFloat(b.dataset.step)); setTimeout(tick, 80);
+    }));
+    el('vtSetZero').addEventListener('click', () => {
+      if (!player) return;
+      ts.liftoffBy[ts.source] = player.time(); saveT(); tick();
+      setMsg(el('vtMsg2'), '✓ Liftoff set at video time ' + clock(player.time()) + '. This moment is now t = 0 s.', 'ok');
+      if (window.labs.apply) window.labs.apply.refresh();
+    });
+    el('vtGoZero').addEventListener('click', () => {
+      const Lf = ts.liftoffBy[ts.source];
+      if (!player || Lf == null) { setMsg(el('vtMsg2'), 'Set t = 0 at liftoff first.', 'error'); return; }
+      player.pause(); player.seek(Lf); setTimeout(tick, 80);
+    });
+    el('vtAlign').addEventListener('click', () => { ts.ruler.zero = clamp(ts.lines.ground, 0.15, 1); layout(); saveT(); });
+    el('vtRecord').addEventListener('click', () => {
+      const msg = el('vtMsg2');
+      if (!player) { setMsg(msg, 'Choose a video first.', 'error'); return; }
+      if (!player.paused()) { setMsg(msg, 'Pause the video first, then line up the orange line with the rocket.', 'error'); return; }
+      const Lf = ts.liftoffBy[ts.source];
+      if (Lf == null) { setMsg(msg, 'Set t = 0 at the moment of liftoff first.', 'error'); return; }
+      const t = player.time() - Lf;
+      if (t < -0.05) { setMsg(msg, 'This frame is before liftoff. Move the video forward.', 'error'); return; }
+      const m = measure();
+      if (m.ratio == null) { setMsg(msg, 'Check the green and blue lines (ground and top of the ' + m.R.name.toLowerCase() + ').', 'error'); return; }
+      if (m.height < -0.5) { setMsg(msg, 'The orange line is below the ground line. Move it to the bottom of the rocket.', 'error'); return; }
+      const tt = r1(Math.max(0, t)), hh = Math.max(0, m.height);
+      window.labs.apply.addPoint(tt, hh);
+      setMsg(msg, '✓ Recorded: t = ' + fmt(tt, 1) + ' s, height = ' + fmt(hh, 1) + ' m', 'ok');
+    });
+
+    /* ---- Teacher setup ---- */
+    function fillTeacher() {
+      el('tYT').value = 'https://youtu.be/' + settings.yt; el('tStart').value = settings.start; el('tVurl').value = settings.videoUrl || '';
+      el('tRefName').value = settings.refName; el('tRefH').value = settings.refH; el('tTarget').value = settings.target;
+    }
+    el('tPinBtn').addEventListener('click', () => {
+      if (el('tPin').value === CONFIG.TEACHER_PIN) { el('tFields').disabled = false; el('tPinRow').hidden = true; fillTeacher(); }
+      else { shake(el('tPinRow')); el('tPin').value = ''; }
+    });
+    function readTeacher() {
+      const id = parseYT(el('tYT').value), st = parseClock(el('tStart').value), rh = parseNum(el('tRefH').value), tg = parseNum(el('tTarget').value);
+      const vu = el('tVurl').value.trim();
+      if (!id) return 'Please enter a valid YouTube link or 11-character video ID.';
+      if (!isFinite(st) || st < 0) return 'Start time should be seconds (e.g. 1830) or m:ss (e.g. 30:30).';
+      if (vu && !/^https?:\/\//i.test(vu)) return 'The direct video link must start with https://';
+      if (!isNum(rh) || rh <= 0) return 'Reference height must be a positive number.';
+      if (!isNum(tg) || tg <= 0) return 'Target time must be a positive number.';
+      return { yt: id, start: st, videoUrl: vu, refName: el('tRefName').value.trim() || 'Reference object', refH: rh, target: tg };
+    }
+    el('tApply').addEventListener('click', () => {
+      const r = readTeacher(); if (typeof r === 'string') { setMsg(el('tMsg'), r, 'error'); return; }
+      const ytChanged = r.yt !== settings.yt || r.start !== settings.start, urlChanged = r.videoUrl !== settings.videoUrl;
+      Object.assign(settings, r); store('bfl.settings', settings);
+      if (ytChanged) ts.liftoffBy.yt = null;
+      if ((ts.source === 'yt' && ytChanged) || (ts.source === 'file' && urlChanged)) setSource(ts.source);
+      else { el('vtUseUrl').hidden = !settings.videoUrl; layout(); window.labs.apply.refresh(); }
+      setMsg(el('tMsg'), '✓ Settings saved on this iPad.', 'ok');
+    });
+    el('tLink').addEventListener('click', () => {
+      const r = readTeacher(); if (typeof r === 'string') { setMsg(el('tMsg'), r, 'error'); return; }
+      if (!/^https?:$/.test(location.protocol)) { setMsg(el('tMsg'), 'Student links only work when this page is on a website (https://).', 'error'); return; }
+      const u = new URL(location.href); u.search = ''; u.hash = 'apply';
+      u.searchParams.set('yt', r.yt); u.searchParams.set('start', String(r.start));
+      if (r.videoUrl) u.searchParams.set('vurl', r.videoUrl);
+      u.searchParams.set('ref', r.refName); u.searchParams.set('refh', String(r.refH)); u.searchParams.set('target', String(r.target));
+      const out = el('tLinkOut'); out.hidden = false; out.value = u.toString(); out.select();
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(out.value).then(() => setMsg(el('tMsg'), '✓ Link copied. Share it with students (e.g. as a QR code).', 'ok'), () => setMsg(el('tMsg'), 'Copy the link above and share it with students.', 'ok'));
+      else setMsg(el('tMsg'), 'Copy the link above and share it with students.', 'ok');
+    });
+    el('tDefault').addEventListener('click', () => {
+      try { localStorage.removeItem('bfl.settings'); } catch (e) {}
+      Object.assign(settings, DEFAULTS); fillTeacher();
+      ts.liftoffBy.yt = null;
+      setSource(ts.source);
+      setMsg(el('tMsg'), 'Defaults restored.', 'ok');
+    });
+
+    if (window.ResizeObserver) new ResizeObserver(() => { layout(); if (player && player.render) player.render(); }).observe(stage);
+
+    return {
+      enter() {
+        if (!started) { started = true; setSource(ts.source); }
+        clearInterval(timer); timer = setInterval(tick, 120);
+        layout(); if (player && player.render) player.render();
+      },
+      leave() { clearInterval(timer); if (player) { try { player.pause(); } catch (e) {} } },
+      reset() { ts.liftoffBy = { yt: null, file: null, sim: null }; saveT(); tick(); setMsg(el('vtMsg2'), ''); },
+      getTruth() {
+        if (ts.source !== 'sim') return null;
+        const Lf = ts.liftoffBy.sim; if (Lf == null) return null;
+        return (t) => simHeight(Lf + t);
+      },
+      describe() {
+        const Lf = ts.liftoffBy[ts.source], R = ref();
+        const src = ts.source === 'yt' ? 'YouTube video (youtu.be/' + settings.yt + ')' : ts.source === 'sim' ? 'Practice simulation (physics model of Long March 2F)' : 'Video file' + (fileName ? ': ' + fileName : '');
+        return [['Video', src], ['Reference', R.name + ' = ' + fmt(R.h) + ' m'], ['Liftoff (t = 0) at video time', Lf == null ? 'not set' : clock(Lf)]];
+      }
+    };
+  }
+
+  /* =====================================================================
+     BUILD PAGES
+     ===================================================================== */
+  const labs = window.labs = {};
+  const Tool = createTool();
+
+  labs.learn = createLab({
+    id: 'learn', mount: 'learnMount', storageKey: 'bfl.learn.v3', passwords: CONFIG.LEARN_PASSWORDS,
+    models: ['linear'], minPoints: 3, eqY: 'd',
+    units: ['cm', 'm'], yName: 'Distance', yNameLower: 'distance', yAxis: 'Distance from starting point', xAxis: 'Time (s)',
+    graphTitle: 'Distance–Time Graph', predSentence: 'the ball will be',
+    reportTitle: 'Part A · Rolling Ball Investigation', reportColor: '#1f5fbf', fileTag: 'PartA_RollingBall',
+    stepNames: ['Record & plot data', 'Best fit line', 'Predict the future'],
+    s1Title: 'Record your results',
+    s1Text: 'Roll the ball and record its <strong>distance from the starting point</strong> every second. Your points will appear on the graph as you type.',
+    defaultRows: () => [0, 1, 2, 3, 4, 5].map((t, i) => ({ t: String(t), d: i === 0 ? '0' : '' })),
+    clearLabel: 'Clear distances', clearAll: false,
+    emptyTable: 'No rows yet. Tap “Add row”.', emptyMsg: 'Enter your results to plot the points',
+    s2Prompt: 'Look at your scatter diagram. Could <strong>one straight line</strong> pass close to all the points? Imagine where you would draw it with a ruler.',
+    keyIdeas: ['A best fit line is a <strong>single straight line</strong>. We do not join the dots one by one.',
+               'It <strong>doesn\'t have to pass through every point</strong>.',
+               'There should be roughly the <strong>same number of points above and below</strong> the line.'],
+    think2: ['Does the line pass through every point? Why do you think some points are not on the line?',
+             'Which point is furthest from the line? Suggest a reason (for example, a timing or reading mistake).',
+             'What does the line tell you about how the ball was moving?'],
+    s3Title: 'Predict the future',
+    s3Intro: 'If the ball kept rolling <em>in the same way</em>, where would it be later?',
+    reasonPH: 'e.g. The ball moves about ___ cm every second, so…',
+    think3: ['How close was your prediction to the extended best fit line? How did you work it out?',
+             'When we extend the line, what are we <strong>assuming</strong> about the ball\'s motion?',
+             'In real life, would the ball really reach this position? Give reasons (think about friction, the floor surface, the end of the track…).',
+             'Is a prediction for a time <em>far</em> beyond your data more or less reliable than one just after it? Why?'],
+    hints: { 1: '📍 This is a <strong>scatter diagram</strong> of your results. Each dot is one measurement.',
+             2: '📏 The best fit line is drawn across the range of your data only.',
+             3: '👆 Tap anywhere on the graph to read the distance at a different time from the extended line.' }
+  });
+
+  labs.apply = createLab({
+    id: 'apply', mount: 'applyMount', storageKey: 'bfl.apply.v3', passwords: CONFIG.APPLY_PASSWORDS,
+    models: ['linear', 'quadratic'], minPoints: 5, eqY: 'h',
+    units: ['m'], yName: 'Height', yNameLower: 'height', yAxis: 'Height above ground', xAxis: 'Time after liftoff (s)',
+    graphTitle: 'Height–Time Graph of the Rocket', predSentence: 'the rocket will be at a height of',
+    reportTitle: 'Part B · Rocket Launch Challenge', reportColor: '#b35d12', fileTag: 'PartB_Rocket',
+    reportSetup: () => Tool.describe().concat([['Task', 'Height after ' + fmt(settings.target) + ' s']]),
+    stepNames: ['Measure & plot', 'Choose a model', 'Predict beyond the screen'],
+    s1Title: 'Your rocket data',
+    s1Text: 'Each point you record from the video appears here and on the graph. You can also type in or correct values.',
+    defaultRows: () => [], clearLabel: 'Clear all data', clearAll: true,
+    emptyTable: 'No data yet. Pause the video and tap “Record this point”.', emptyMsg: 'Record points from the video to plot them',
+    s2Prompt: 'Look at your scatter diagram. Do the points lie along a <strong>straight line</strong>, or do they <strong>bend</strong>?',
+    keyIdeas: ['A best fit line or curve is <strong>one smooth line</strong>. We do not join the dots one by one.',
+               'It <strong>doesn\'t have to pass through every point</strong>.',
+               'Points should be scattered <strong>above and below it with no pattern</strong>.',
+               'If the points bend away from a straight line, a <strong>curve</strong> may be a better model.'],
+    think2: ['Do your points lie on a straight line, or do they bend? What does this tell you about the rocket\'s speed?',
+             'Compare the two models. Which one has the smaller average distance from your points? Which model did you choose, and why?',
+             'Which point is furthest from your model? What measurement problem might have caused it (e.g. setting t = 0, camera angle, lining up the orange line)?'],
+    s3Title: 'Predict beyond the screen',
+    fixedTask: '<b>Task:</b> Find the height of the rocket {T} s after liftoff. By then the rocket has left the camera view, so you cannot measure it directly!',
+    getFixedT: () => settings.target,
+    s3Intro: 'Use your graph and your chosen model to predict the height at the target time.',
+    reasonPH: 'e.g. The points curve upwards, so the rocket is speeding up. I used…',
+    getTruth: () => Tool.getTruth(),
+    physicsHTML: '<h3>🔬 Real physics: why does the rocket speed up?</h3><ul>' +
+      '<li>At liftoff, the engines of the Long March 2F push upwards with about <b>5,900 kN</b>. The rocket\'s weight is about <b>4,700 kN</b> (mass ≈ 480 tonnes).</li>' +
+      '<li>The <b>unbalanced force</b> (about 1,200 kN upwards) makes the rocket <b>accelerate</b> at roughly <b>2.5 m/s²</b>. That is why it rises slowly at first, then faster and faster.</li>' +
+      '<li>The engines burn about <b>2.3 tonnes of propellant every second</b>, so the rocket gets lighter. The same thrust then gives a <b>bigger acceleration</b> (about 3.8 m/s² after 20 s).</li>' +
+      '<li>A <b>linear</b> model assumes <b>constant speed</b>, so it predicts a height that is far too low. A <b>quadratic</b> model assumes <b>constant acceleration</b>. It is much better, but still a little too low, because the real acceleration keeps increasing.</li>' +
+      '<li>Near the ground the rocket is still slow, so air resistance is small. Later in the flight, the rocket also tilts towards its orbit.</li>' +
+      '</ul><div class="muted" style="margin-top:6px">Values are approximate.</div>',
+    think3: ['How close was your prediction to your chosen model? How did you work out your prediction?',
+             'Compare the linear and quadratic predictions at the target time. Why are they so different?',
+             'The quadratic model assumes constant acceleration. Is the real rocket\'s acceleration constant? Will the real height be higher or lower than the quadratic model predicts? Explain using the Real physics box.',
+             'Why is a prediction far beyond your data less reliable than one just after it?'],
+    hints: { 1: '📍 Each dot is one measurement from the video.',
+             2: '📏 Tap <b>Linear</b> and <b>Quadratic</b> to compare. Which one follows the pattern of your points?',
+             3: '👆 Tap anywhere on the graph to read the height at a different time from your chosen model.' }
+  });
+
+  /* =====================================================================
+     ROUTER
+     ===================================================================== */
+  const PAGES = {
+    home: { el: 'page-home', sub: 'Form 2 Science · Theme: China Aerospace' },
+    learn: { el: 'page-learn', sub: 'Part A · Learning task' },
+    apply: { el: 'page-apply', sub: 'Part B · Application task' }
+  };
+  let current = 'home';
+  function route() {
+    let k = location.hash.replace('#', '');
+    if (!PAGES[k]) k = 'home';
+    current = k;
+    Object.keys(PAGES).forEach(p => { document.getElementById(PAGES[p].el).hidden = p !== k; });
+    document.getElementById('homeBtn').hidden = k === 'home';
+    document.getElementById('resetBtn').hidden = k === 'home';
+    document.getElementById('subTitle').textContent = PAGES[k].sub;
+    if (k === 'apply') { Tool.enter(); labs.apply.refresh(); } else Tool.leave();
+    if (k === 'learn') labs.learn.refresh();
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', route);
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    if (current === 'learn') {
+      if (!confirm('Reset Part A? All data, predictions and answers will be cleared.')) return;
+      labs.learn.reset();
+    } else if (current === 'apply') {
+      if (!confirm('Reset Part B? All rocket data, predictions, answers and the liftoff time will be cleared.')) return;
+      labs.apply.reset(); Tool.reset();
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  route();
+})();
+</script>
+</body>
+</html>
