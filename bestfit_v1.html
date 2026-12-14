@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<title>Best Fit Line Lab · Rolling Ball Experiment</title>
+<style>
+  :root{
+    --navy:#0f2a4a; --primary:#1f5fbf; --primary-d:#174a96; --primary-l:#e8f0fb;
+    --accent:#e07a1f; --accent-l:#fdf3e8; --purple:#7a3db8; --purple-l:#f3ecfb;
+    --green:#1d8a5a; --green-l:#e7f6ee; --red:#c0392b; --red-l:#fcecea;
+    --bg:#f2f4f8; --card:#ffffff; --line:#dfe4ec; --text:#1b2533; --muted:#5d6b7e;
+    --radius:14px; --shadow:0 1px 2px rgba(16,32,64,.06),0 6px 18px rgba(16,32,64,.06);
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--text); line-height:1.5;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    -webkit-tap-highlight-color:transparent; padding-bottom:env(safe-area-inset-bottom);
+  }
+
+  /* ---------- Header ---------- */
+  .topbar{
+    background:linear-gradient(135deg,#0f2a4a 0%,#1d4a86 100%); color:#fff;
+    padding:18px 20px; padding-top:calc(18px + env(safe-area-inset-top));
+  }
+  .topbar-inner{max-width:1280px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:14px}
+  .logo{width:46px;height:46px;border-radius:12px;background:rgba(255,255,255,.14);display:grid;place-items:center;flex:none}
+  h1{font-size:22px;margin:0;font-weight:700;letter-spacing:.2px}
+  .sub{font-size:14px;opacity:.82}
+  .btn-ghost{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.3)}
+
+  /* ---------- Steps ---------- */
+  .steps{max-width:1280px;margin:16px auto 0;padding:0 16px;display:flex;gap:10px}
+  .step{flex:1;display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);
+        border-radius:12px;padding:10px 12px;color:var(--muted);font-size:14px;font-weight:600;min-width:0}
+  .step .num{width:30px;height:30px;border-radius:50%;background:#e9edf3;display:grid;place-items:center;font-weight:700;flex:none}
+  .step span.txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .step.active{border-color:var(--primary);color:var(--text);box-shadow:0 0 0 3px var(--primary-l)}
+  .step.active .num{background:var(--primary);color:#fff}
+  .step.done{color:var(--text)}
+  .step.done .num{background:var(--green);color:#fff}
+
+  /* ---------- Layout ---------- */
+  .layout{max-width:1280px;margin:16px auto 24px;padding:0 16px;display:grid;gap:16px;
+          grid-template-columns:minmax(0,1fr);grid-template-areas:"data" "graph" "s2" "s3"}
+  .area-data{grid-area:data}.area-graph{grid-area:graph}.area-s2{grid-area:s2}.area-s3{grid-area:s3}
+  @media (min-width:960px){
+    .layout{grid-template-columns:minmax(350px,430px) minmax(0,1fr);
+            grid-template-areas:"data graph" "s2 graph" "s3 graph";align-items:start}
+    .area-graph{position:-webkit-sticky;position:sticky;top:16px;align-self:start}
+  }
+
+  /* ---------- Cards ---------- */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+  .card h2{font-size:18px;margin:0 0 6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .badge{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--primary);
+         background:var(--primary-l);padding:3px 9px;border-radius:999px}
+  .card p{margin:6px 0 12px;color:#344154}
+  .muted{color:var(--muted);font-size:14px}
+
+  /* ---------- Forms ---------- */
+  label.lbl{display:block;font-size:14px;font-weight:600;margin-bottom:6px;color:#2b3747}
+  .input, select.input, textarea.input{
+    width:100%;font-size:17px;padding:11px 12px;border:1px solid #cdd5e0;border-radius:10px;background:#fbfcfe;
+    color:var(--text);font-family:inherit;-webkit-appearance:none;appearance:none}
+  textarea.input{min-height:76px;resize:vertical}
+  select.input{background-image:linear-gradient(45deg,transparent 50%,#5d6b7e 50%),linear-gradient(135deg,#5d6b7e 50%,transparent 50%);
+    background-position:calc(100% - 18px) 50%,calc(100% - 12px) 50%;background-size:6px 6px;background-repeat:no-repeat;padding-right:34px}
+  .input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-l);background:#fff}
+  .input:disabled{background:#f1f3f6;color:#6b7686}
+  .row{display:flex;gap:12px;flex-wrap:wrap}
+  .row > .field{flex:1;min-width:140px}
+  .field{margin-bottom:12px}
+
+  .btn{-webkit-appearance:none;appearance:none;border:0;border-radius:10px;padding:11px 18px;font-size:16px;font-weight:600;
+       min-height:46px;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;gap:8px;touch-action:manipulation}
+  .btn-primary{background:var(--primary);color:#fff}
+  .btn-primary:active{background:var(--primary-d)}
+  .btn-accent{background:var(--accent);color:#fff}
+  .btn-secondary{background:#fff;border:1px solid #cdd5e0;color:var(--text)}
+  .btn-secondary:active{background:#f1f4f8}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+
+  /* ---------- Data table ---------- */
+  .table-wrap{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:6px}
+  table.data{width:100%;border-collapse:collapse}
+  table.data th{background:#f6f8fb;font-size:13px;color:var(--muted);text-align:left;padding:10px 8px;font-weight:700;border-bottom:1px solid var(--line)}
+  table.data td{padding:6px 8px;border-bottom:1px solid #eef1f5}
+  table.data tr:last-child td{border-bottom:0}
+  td.idx{width:34px;color:var(--muted);font-size:14px;text-align:center}
+  td.del{width:52px;text-align:right}
+  input.cell{width:100%;font-size:17px;padding:10px 12px;border:1px solid #cdd5e0;border-radius:9px;background:#fbfcfe;font-family:inherit;-webkit-appearance:none}
+  input.cell:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-l);background:#fff}
+  input.cell.invalid{border-color:var(--red);background:var(--red-l)}
+  .icon-btn{width:42px;height:42px;border-radius:10px;border:1px solid var(--line);background:#fff;color:#8a96a6;font-size:22px;line-height:1;cursor:pointer;touch-action:manipulation}
+  .icon-btn:active{background:var(--red-l);color:var(--red)}
+  .status{font-size:14px;margin-top:10px;color:var(--muted)}
+  .status b{color:var(--text)}
+  .status .warn{color:var(--red)}
+
+  /* ---------- Lock box ---------- */
+  .lock{background:#f7f9fc;border:1px dashed #c3cedd;border-radius:12px;padding:14px;margin-top:8px}
+  .lock-row{display:flex;gap:10px;align-items:stretch}
+  .lock-row .input{flex:1;min-width:0;letter-spacing:.2em}
+  .lock-title{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;margin-bottom:8px}
+  .msg{font-size:14px;margin-top:8px;min-height:1.2em}
+  .msg.error{color:var(--red)} .msg.ok{color:var(--green)}
+  .shake{animation:shake .38s}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+
+  .success{display:flex;align-items:center;gap:8px;background:var(--green-l);color:var(--green);font-weight:700;border-radius:10px;padding:10px 12px;margin:6px 0 12px}
+  .think{background:var(--accent-l);border-left:4px solid var(--accent);border-radius:10px;padding:12px 14px;margin-top:12px}
+  .think h3{margin:0 0 6px;font-size:15px;color:#8a4a0f}
+  .think ol,.think ul{margin:0;padding-left:20px}
+  .think li{margin:4px 0}
+  .info{background:var(--primary-l);border-left:4px solid var(--primary);border-radius:10px;padding:12px 14px;margin-top:12px}
+  .info h3{margin:0 0 6px;font-size:15px;color:var(--primary-d)}
+  .info ul{margin:0;padding-left:20px}
+  .locked-placeholder{display:flex;align-items:center;gap:12px;color:var(--muted);background:#f7f9fc;border-radius:12px;padding:16px;border:1px dashed #c3cedd}
+
+  /* ---------- Graph ---------- */
+  .graph-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+  .legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;color:var(--muted);margin-top:4px}
+  .key{display:inline-flex;align-items:center;gap:7px}
+  .sw-dot{width:11px;height:11px;border-radius:50%;background:var(--navy)}
+  .sw-line{width:24px;border-top:3px solid var(--primary)}
+  .sw-dash{width:24px;border-top:3px dashed var(--primary)}
+  .sw-proj{width:24px;border-top:2px dashed var(--accent)}
+  .sw-dia{width:11px;height:11px;background:var(--purple);transform:rotate(45deg)}
+  .chart-wrap{position:relative;width:100%;height:0;padding-top:72%;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+  .chart-wrap canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block;touch-action:manipulation}
+  .hint{font-size:14px;color:var(--muted);margin-top:10px;display:flex;gap:8px;align-items:flex-start}
+
+  /* ---------- Results ---------- */
+  .result-box{border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:6px}
+  .reading{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:17px}
+  .reading .input{width:110px;display:inline-block}
+  .big{font-size:28px;font-weight:800;color:var(--accent)}
+  .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+  .tile{background:#f7f9fc;border-radius:10px;padding:10px 12px;border:1px solid #edf0f5}
+  .tile .t{font-size:12.5px;color:var(--muted);font-weight:600}
+  .tile .v{font-size:20px;font-weight:800}
+  .tile.p .v{color:var(--purple)} .tile.l .v{color:var(--primary)} .tile.d .v{color:var(--text)}
+  .feedback{margin-top:10px;font-weight:600;border-radius:10px;padding:10px 12px}
+  .feedback.good{background:var(--green-l);color:var(--green)}
+  .feedback.mid{background:var(--accent-l);color:#9a5410}
+  .feedback.far{background:var(--purple-l);color:var(--purple)}
+  @media (max-width:520px){ .tiles{grid-template-columns:1fr} .step span.txt{display:none} .step{justify-content:center} }
+
+  footer{max-width:1280px;margin:0 auto 24px;padding:0 16px;color:var(--muted);font-size:13px;text-align:center}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <path d="M3 25V3M3 25h22" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+          <path d="M5 22L24 6" stroke="#9cc3ff" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="8" cy="18" r="2" fill="#fff"/><circle cx="13" cy="15.5" r="2" fill="#fff"/>
+          <circle cx="17" cy="10.5" r="2" fill="#fff"/><circle cx="21.5" cy="9" r="2" fill="#fff"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Best Fit Line Lab</h1>
+        <div class="sub">Form 2 Science · Investigating a Rolling Ball</div>
+      </div>
+    </div>
+    <button class="btn btn-ghost" id="resetBtn" type="button">Reset all</button>
+  </div>
+</header>
+
+<nav class="steps" aria-label="Progress">
+  <div class="step" id="step1"><div class="num">1</div><span class="txt">Record &amp; plot data</span></div>
+  <div class="step" id="step2"><div class="num">2</div><span class="txt">Best fit line</span></div>
+  <div class="step" id="step3"><div class="num">3</div><span class="txt">Predict the future</span></div>
+</nav>
+
+<main class="layout">
+
+  <!-- STEP 1: DATA -->
+  <section class="card area-data" id="cardData">
+    <h2><span class="badge">Step 1</span> Record your results</h2>
+    <p>Roll the ball and record its <strong>distance from the starting point</strong> every second. Your points will appear on the graph as you type.</p>
+
+    <div class="row">
+      <div class="field">
+        <label class="lbl" for="groupName">Group / Name</label>
+        <input class="input" id="groupName" type="text" autocomplete="off" placeholder="e.g. 2A Group 3">
+      </div>
+      <div class="field" style="max-width:150px">
+        <label class="lbl" for="unitSel">Distance unit</label>
+        <select class="input" id="unitSel">
+          <option value="cm">cm</option>
+          <option value="m">m</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data">
+        <thead>
+          <tr><th>#</th><th>Time (s)</th><th>Distance (<span class="u">cm</span>)</th><th></th></tr>
+        </thead>
+        <tbody id="dataBody"></tbody>
+      </table>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-secondary" id="addRowBtn" type="button">＋ Add row</button>
+      <button class="btn btn-secondary" id="clearBtn" type="button">Clear distances</button>
+    </div>
+    <div class="status" id="dataStatus"></div>
+  </section>
+
+  <!-- GRAPH -->
+  <section class="card area-graph">
+    <div class="graph-head">
+      <div>
+        <h2 style="margin:0">Distance–Time Graph</h2>
+        <div class="legend" id="legend">
+          <span class="key" id="kData"><span class="sw-dot"></span>Your data</span>
+          <span class="key" id="kLine" hidden><span class="sw-line"></span>Best fit line</span>
+          <span class="key" id="kExt" hidden><span class="sw-dash"></span>Extended line</span>
+          <span class="key" id="kPred" hidden><span class="sw-dia"></span>Your prediction</span>
+          <span class="key" id="kProj" hidden><span class="sw-proj"></span>Reading from graph</span>
+        </div>
+      </div>
+      <button class="btn btn-secondary" id="saveImgBtn" type="button">Save graph image</button>
+    </div>
+    <div class="chart-wrap" id="chartWrap">
+      <canvas id="chart" aria-label="Distance-time graph" role="img"></canvas>
+    </div>
+    <div class="hint" id="graphHint"></div>
+  </section>
+
+  <!-- STEP 2: BEST FIT LINE -->
+  <section class="card area-s2" id="cardS2">
+    <h2><span class="badge">Step 2</span> The best fit line</h2>
+
+    <div id="s2Lock">
+      <p>Look at your scatter diagram. Could <strong>one straight line</strong> pass close to all the points? Imagine where you would draw it with a ruler.</p>
+      <div class="lock" id="lock1">
+        <div class="lock-title">🔒 Enter the password from your teacher</div>
+        <div class="lock-row">
+          <input class="input" id="pass1" type="password" inputmode="numeric" autocomplete="off" placeholder="••••" aria-label="Password for step 2">
+          <button class="btn btn-primary" id="unlock1" type="button">Show line</button>
+        </div>
+        <div class="msg" id="msg1"></div>
+      </div>
+    </div>
+
+    <div id="s2Open" hidden>
+      <div class="success">✓ Best fit line revealed</div>
+      <p>The blue line is the <strong>best fit line</strong> for your data. It is the straight line that passes <em>as close as possible</em> to all of your points.</p>
+
+      <div class="info">
+        <h3>Key ideas</h3>
+        <ul>
+          <li>A best fit line is a <strong>single straight line</strong>. We do not join the dots one by one.</li>
+          <li>It <strong>doesn't have to pass through every point</strong>.</li>
+          <li>There should be roughly the <strong>same number of points above and below</strong> the line.</li>
+        </ul>
+      </div>
+
+      <div class="think">
+        <h3>Think &amp; discuss</h3>
+        <ol>
+          <li>Does the line pass through every point? Why do you think some points are not on the line?</li>
+          <li>Which point is furthest from the line? Suggest a reason (for example, a timing or reading mistake).</li>
+          <li>What does the line tell you about how the ball was moving?</li>
+        </ol>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-secondary" id="detailsBtn" type="button">Show what the slope tells us</button>
+      </div>
+      <div class="info" id="detailsBox" hidden></div>
+      <div class="msg error" id="fitWarn"></div>
+    </div>
+  </section>
+
+  <!-- STEP 3: PREDICTION -->
+  <section class="card area-s3" id="cardS3">
+    <h2><span class="badge">Step 3</span> Predict the future</h2>
+
+    <div class="locked-placeholder" id="s3Locked">
+      <span style="font-size:22px">🔒</span>
+      <span>Finish Step 2 first to unlock this section.</span>
+    </div>
+
+    <div id="s3Body" hidden>
+      <p>Your experiment only measured up to <strong><span id="maxTLabel">–</span> s</strong>. If the ball kept rolling <em>in the same way</em>, where would it be later?</p>
+
+      <div class="row">
+        <div class="field">
+          <label class="lbl" for="predT">Future time (s)</label>
+          <input class="input" id="predT" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 8">
+        </div>
+        <div class="field">
+          <label class="lbl" for="predD">My predicted distance (<span class="u">cm</span>)</label>
+          <input class="input" id="predD" type="text" inputmode="decimal" autocomplete="off" placeholder="?">
+        </div>
+      </div>
+      <div class="field">
+        <label class="lbl" for="predReason">How did you make your prediction?</label>
+        <textarea class="input" id="predReason" placeholder="e.g. The ball moves about ___ cm every second, so…"></textarea>
+      </div>
+      <button class="btn btn-accent" id="savePredBtn" type="button">Save my prediction</button>
+      <div class="msg" id="predMsg"></div>
+
+      <div id="s3Pass">
+        <div class="lock" id="lock2">
+          <div class="lock-title">🔒 Password to show the extended best fit line</div>
+          <div class="lock-row">
+            <input class="input" id="pass2" type="password" inputmode="numeric" autocomplete="off" placeholder="••••" aria-label="Password for step 3">
+            <button class="btn btn-primary" id="unlock2" type="button">Extend line</button>
+          </div>
+          <div class="msg" id="msg2"></div>
+        </div>
+      </div>
+
+      <div id="s3Results" hidden>
+        <div class="success">✓ Extended best fit line revealed</div>
+        <div class="result-box">
+          <div class="muted" style="margin-bottom:6px">Reading from the extended best fit line</div>
+          <div class="reading">
+            At
+            <input class="input" id="probeT" type="text" inputmode="decimal" autocomplete="off" aria-label="Time to read">
+            s, the distance is about
+            <span class="big" id="probeOut">–</span><span class="u" style="font-weight:700;color:var(--accent)">cm</span>
+          </div>
+          <div class="muted" style="margin-top:6px">Tip: tap anywhere on the graph to read another time.</div>
+        </div>
+
+        <div class="result-box">
+          <div class="muted">Compare at <b id="cmpT">–</b> s</div>
+          <div class="tiles">
+            <div class="tile p"><div class="t">Your prediction</div><div class="v" id="cmpPred">–</div></div>
+            <div class="tile l"><div class="t">Best fit line</div><div class="v" id="cmpLine">–</div></div>
+            <div class="tile d"><div class="t">Difference</div><div class="v" id="cmpDiff">–</div></div>
+          </div>
+          <div class="feedback" id="cmpFeedback" hidden></div>
+          <div class="btn-row"><button class="btn btn-secondary" id="backToPred" type="button">Show my prediction time again</button></div>
+        </div>
+
+        <div class="think">
+          <h3>Think &amp; discuss</h3>
+          <ol>
+            <li>How close was your prediction to the extended best fit line? How did you work it out?</li>
+            <li>When we extend the line, what are we <strong>assuming</strong> about the ball's motion?</li>
+            <li>In real life, would the ball really reach this position? Give reasons (think about friction, the floor surface, the end of the track…).</li>
+            <li>Is a prediction for a time <em>far</em> beyond your data more or less reliable than one just after it? Why?</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>Best Fit Line Lab · Form 2 Science</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ================= TEACHER SETTINGS ================= */
+  const CONFIG = {
+    PASSWORD_BEST_FIT: '1234',   // Step 2: show best fit line (data range only)
+    PASSWORD_EXTEND:   '5678',   // Step 3: show extended line + projection
+    DEFAULT_TIMES: [0, 1, 2, 3, 4, 5],
+    MIN_POINTS: 3,
+    STORAGE_KEY: 'bestFitLineLab.v1'
+  };
+  /* ==================================================== */
+
+  const COLORS = {
+    navy: '#0f2a4a', primary: '#1f5fbf', accent: '#e07a1f', purple: '#7a3db8',
+    grid: '#e3e8ef', gridMinor: '#f2f4f8', axis: '#2f3b4b', text: '#4a5868'
+  };
+
+  const state = {
+    rows: [], unit: 'cm', group: '',
+    stage: 1,
+    pred: { t: '', d: '', reason: '' }, predSaved: false,
+    probeT: null, viewMaxT: 0, showDetails: false, geom: null
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const canvas = $('chart');
+  const ctx = canvas.getContext('2d');
+
+  /* ---------- Helpers ---------- */
+  const isNum = (v) => typeof v === 'number' && isFinite(v);
+  function parseNum(s) {
+    if (s === null || s === undefined) return null;
+    s = String(s).trim().replace(',', '.');
+    if (s === '') return null;
+    if (!/^[-+]?(\d+\.?\d*|\.\d+)$/.test(s)) return NaN;
+    return parseFloat(s);
+  }
+  function fmt(v, dp) {
+    if (!isNum(v)) return '–';
+    const p = Math.pow(10, dp === undefined ? 2 : dp);
+    let r = Math.round(v * p) / p;
+    if (Object.is(r, -0)) r = 0;
+    return String(r);
+  }
+  const fmtTick = (v) => String(parseFloat(v.toFixed(6)));
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  }
+  function niceStep(raw) {
+    if (!(raw > 0)) return 1;
+    const p = Math.pow(10, Math.floor(Math.log10(raw)));
+    const f = raw / p;
+    const n = f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10;
+    return n * p;
+  }
+  function shake(el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
+  function setMsg(el, text, type) { el.textContent = text; el.className = 'msg' + (type ? ' ' + type : ''); }
+
+  function cellBad(value, field) {
+    const v = parseNum(value);
+    if (v === null) return false;
+    if (!isNum(v)) return true;
+    if (field === 't' && v < 0) return true;
+    return false;
+  }
+
+  function getPoints() {
+    const pts = [];
+    state.rows.forEach((r, i) => {
+      const t = parseNum(r.t), d = parseNum(r.d);
+      if (isNum(t) && isNum(d) && t >= 0) pts.push({ t, d, i });
+    });
+    return pts;
+  }
+  function getMaxT(pts) { return pts.length ? Math.max.apply(null, pts.map(p => p.t)) : null; }
+
+  function fit(pts) {
+    const n = pts.length;
+    if (n < 2) return null;
+    let sx = 0, sy = 0, sxy = 0, sxx = 0;
+    pts.forEach(p => { sx += p.t; sy += p.d; sxy += p.t * p.d; sxx += p.t * p.t; });
+    const den = n * sxx - sx * sx;
+    if (Math.abs(den) < 1e-12) return null;
+    const m = (n * sxy - sx * sy) / den;
+    const c = (sy - m * sx) / n;
+    return { m, c, at: (x) => m * x + c };
+  }
+
+  function getPred() {
+    if (!state.predSaved) return null;
+    const t = parseNum(state.pred.t), d = parseNum(state.pred.d);
+    return (isNum(t) && isNum(d)) ? { t, d } : null;
+  }
+
+  /* ---------- Storage ---------- */
+  function save() {
+    try {
+      localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify({
+        rows: state.rows, unit: state.unit, group: state.group, pred: state.pred, predSaved: state.predSaved
+      }));
+    } catch (e) { /* private mode – ignore */ }
+  }
+  function load() {
+    try {
+      const raw = localStorage.getItem(CONFIG.STORAGE_KEY);
+      if (!raw) return;
+      const d = JSON.parse(raw);
+      if (Array.isArray(d.rows) && d.rows.length) state.rows = d.rows.map(r => ({ t: String(r.t ?? ''), d: String(r.d ?? '') }));
+      if (d.unit === 'cm' || d.unit === 'm') state.unit = d.unit;
+      if (typeof d.group === 'string') state.group = d.group;
+      if (d.pred) state.pred = { t: d.pred.t || '', d: d.pred.d || '', reason: d.pred.reason || '' };
+      state.predSaved = !!d.predSaved;
+    } catch (e) { /* ignore */ }
+  }
+  function defaultRows() {
+    return CONFIG.DEFAULT_TIMES.map((t, i) => ({ t: String(t), d: i === 0 ? '0' : '' }));
+  }
+
+  /* ---------- Table ---------- */
+  function renderTable() {
+    const tb = $('dataBody');
+    tb.innerHTML = '';
+    state.rows.forEach((r, i) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML =
+        '<td class="idx">' + (i + 1) + '</td>' +
+        '<td><input class="cell" data-i="' + i + '" data-f="t" inputmode="decimal" enterkeyhint="next" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Time, row ' + (i + 1) + '" value="' + esc(r.t) + '"></td>' +
+        '<td><input class="cell" data-i="' + i + '" data-f="d" inputmode="decimal" enterkeyhint="next" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="—" aria-label="Distance, row ' + (i + 1) + '" value="' + esc(r.d) + '"></td>' +
+        '<td class="del"><button class="icon-btn" type="button" data-del="' + i + '" aria-label="Delete row ' + (i + 1) + '">×</button></td>';
+      tb.appendChild(tr);
+    });
+    tb.querySelectorAll('input.cell').forEach(el => el.classList.toggle('invalid', cellBad(el.value, el.dataset.f)));
+  }
+
+  $('dataBody').addEventListener('input', (e) => {
+    const el = e.target;
+    if (!el.dataset || !el.dataset.f) return;
+    state.rows[+el.dataset.i][el.dataset.f] = el.value;
+    el.classList.toggle('invalid', cellBad(el.value, el.dataset.f));
+    save(); refresh();
+  });
+  $('dataBody').addEventListener('keydown', (e) => {
+    const el = e.target;
+    if (e.key !== 'Enter' || !el.dataset || !el.dataset.f) return;
+    e.preventDefault();
+    const next = document.querySelector('input.cell[data-i="' + (+el.dataset.i + 1) + '"][data-f="' + el.dataset.f + '"]');
+    if (next) next.focus(); else el.blur();
+  });
+  $('dataBody').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-del]');
+    if (!btn) return;
+    if (state.rows.length <= 1) { state.rows[0] = { t: '', d: '' }; }
+    else state.rows.splice(+btn.dataset.del, 1);
+    renderTable(); save(); refresh();
+  });
+
+  $('addRowBtn').addEventListener('click', () => {
+    let nextT = '';
+    const ts = state.rows.map(r => parseNum(r.t)).filter(isNum);
+    if (ts.length >= 2) {
+      const a = ts[ts.length - 2], b = ts[ts.length - 1];
+      const step = b - a > 0 ? b - a : 1;
+      nextT = fmt(b + step, 3);
+    } else if (ts.length === 1) nextT = fmt(ts[0] + 1, 3);
+    state.rows.push({ t: nextT, d: '' });
+    renderTable(); save(); refresh();
+    const el = document.querySelector('input.cell[data-i="' + (state.rows.length - 1) + '"][data-f="d"]');
+    if (el) el.focus();
+  });
+
+  $('clearBtn').addEventListener('click', () => {
+    if (!confirm('Clear all distance values?')) return;
+    state.rows.forEach(r => { r.d = ''; });
+    renderTable(); save(); refresh();
+  });
+
+  $('groupName').addEventListener('input', (e) => { state.group = e.target.value; save(); });
+  $('unitSel').addEventListener('change', (e) => { state.unit = e.target.value; save(); refresh(); });
+
+  /* ---------- Step 2 ---------- */
+  function tryUnlock1() {
+    const box = $('lock1'), msg = $('msg1'), input = $('pass1');
+    const pts = getPoints();
+    if (pts.length < CONFIG.MIN_POINTS) {
+      setMsg(msg, 'Please enter at least ' + CONFIG.MIN_POINTS + ' complete data points first.', 'error'); shake(box); return;
+    }
+    if (!fit(pts)) {
+      setMsg(msg, 'Your data needs at least two different time values.', 'error'); shake(box); return;
+    }
+    if (input.value.trim() !== CONFIG.PASSWORD_BEST_FIT) {
+      setMsg(msg, 'Incorrect password. Please try again.', 'error'); shake(box); input.value = ''; return;
+    }
+    input.value = ''; input.blur();
+    state.stage = 2;
+    if (!state.pred.t) {
+      const mt = getMaxT(pts);
+      if (mt !== null) $('predT').placeholder = 'e.g. ' + fmt(mt + 3);
+    }
+    refresh();
+  }
+  $('unlock1').addEventListener('click', tryUnlock1);
+  $('pass1').addEventListener('keydown', (e) => { if (e.key === 'Enter') tryUnlock1(); });
+
+  $('detailsBtn').addEventListener('click', () => {
+    state.showDetails = !state.showDetails; refresh();
+  });
+
+  /* ---------- Step 3 ---------- */
+  function onPredEdit() {
+    state.pred.t = $('predT').value;
+    state.pred.d = $('predD').value;
+    state.pred.reason = $('predReason').value;
+    if (state.predSaved && state.stage < 3) {
+      state.predSaved = false;
+      setMsg($('predMsg'), 'You changed your prediction – press "Save my prediction" again.', 'error');
+    }
+    save(); refresh();
+  }
+  ['predT', 'predD'].forEach(id => $(id).addEventListener('input', onPredEdit));
+  $('predReason').addEventListener('input', () => { state.pred.reason = $('predReason').value; save(); });
+
+  $('savePredBtn').addEventListener('click', () => {
+    const msg = $('predMsg');
+    const pts = getPoints(), maxT = getMaxT(pts);
+    const t = parseNum($('predT').value), d = parseNum($('predD').value);
+    if (!isNum(t) || t < 0) { setMsg(msg, 'Please enter a valid future time.', 'error'); return; }
+    if (maxT !== null && t <= maxT) { setMsg(msg, 'Choose a time later than ' + fmt(maxT) + ' s (your last measurement).', 'error'); return; }
+    if (!isNum(d)) { setMsg(msg, 'Please enter your predicted distance.', 'error'); return; }
+    state.pred = { t: $('predT').value.trim(), d: $('predD').value.trim(), reason: $('predReason').value };
+    state.predSaved = true;
+    setMsg(msg, '✓ Prediction saved: at ' + fmt(t) + ' s, the ball will be ' + fmt(d) + ' ' + state.unit + ' from the start.', 'ok');
+    save(); refresh();
+  });
+
+  function tryUnlock2() {
+    const box = $('lock2'), msg = $('msg2'), input = $('pass2');
+    const pred = getPred();
+    if (!pred) { setMsg(msg, 'Save your prediction first.', 'error'); shake(box); return; }
+    const maxT = getMaxT(getPoints());
+    if (maxT !== null && pred.t <= maxT) { setMsg(msg, 'Your prediction time must be later than ' + fmt(maxT) + ' s.', 'error'); shake(box); return; }
+    if (input.value.trim() !== CONFIG.PASSWORD_EXTEND) {
+      setMsg(msg, 'Incorrect password. Please try again.', 'error'); shake(box); input.value = ''; return;
+    }
+    input.value = ''; input.blur();
+    state.stage = 3;
+    state.probeT = pred.t;
+    state.viewMaxT = pred.t;
+    $('probeT').value = fmt(pred.t);
+    refresh();
+    $('s3Results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  $('unlock2').addEventListener('click', tryUnlock2);
+  $('pass2').addEventListener('keydown', (e) => { if (e.key === 'Enter') tryUnlock2(); });
+
+  $('probeT').addEventListener('input', () => {
+    const v = parseNum($('probeT').value);
+    if (!isNum(v) || v < 0) return;
+    state.probeT = v;
+    if (v > state.viewMaxT) state.viewMaxT = Math.min(v, 100000);
+    renderResults(); draw();
+  });
+  $('backToPred').addEventListener('click', () => {
+    const p = getPred(); if (!p) return;
+    state.probeT = p.t; $('probeT').value = fmt(p.t);
+    renderResults(); draw();
+  });
+
+  canvas.addEventListener('pointerdown', (e) => {
+    if (state.stage < 3 || !state.geom) return;
+    const g = state.geom, rect = canvas.getBoundingClientRect();
+    const px = e.clientX - rect.left;
+    if (px < g.L - 4 || px > g.W - g.R + 4) return;
+    let v = g.xMin + (px - g.L) / (g.W - g.L - g.R) * (g.xMax - g.xMin);
+    v = Math.max(0, Math.min(g.xMax, Math.round(v * 10) / 10));
+    state.probeT = v;
+    $('probeT').value = fmt(v);
+    renderResults(); draw();
+  });
+
+  function renderResults() {
+    if (state.stage < 3) return;
+    const f = fit(getPoints()), pred = getPred(), u = state.unit;
+    if (!f) { $('probeOut').textContent = '–'; return; }
+    $('probeOut').textContent = isNum(state.probeT) ? fmt(f.at(state.probeT)) : '–';
+    if (pred) {
+      const lineV = f.at(pred.t), diff = pred.d - lineV;
+      $('cmpT').textContent = fmt(pred.t);
+      $('cmpPred').textContent = fmt(pred.d) + ' ' + u;
+      $('cmpLine').textContent = fmt(lineV) + ' ' + u;
+      $('cmpDiff').textContent = fmt(Math.abs(diff)) + ' ' + u;
+      const fb = $('cmpFeedback');
+      const pct = Math.abs(lineV) > 1e-9 ? Math.abs(diff) / Math.abs(lineV) * 100 : null;
+      fb.hidden = false;
+      if (pct !== null && pct <= 10) {
+        fb.className = 'feedback good';
+        fb.textContent = 'Excellent! Your prediction is within about ' + fmt(pct, 0) + '% of the best fit line.';
+      } else if (pct !== null && pct <= 25) {
+        fb.className = 'feedback mid';
+        fb.textContent = 'Good try – your prediction is about ' + fmt(pct, 0) + '% away from the best fit line. ' + (diff > 0 ? 'You predicted a little too far.' : 'You predicted a little too short.');
+      } else {
+        fb.className = 'feedback far';
+        fb.textContent = 'Your prediction is quite different from the best fit line' + (pct !== null ? ' (about ' + fmt(pct, 0) + '% away)' : '') + '. Compare your method with how the line continues.';
+      }
+    }
+  }
+
+  /* ---------- UI state ---------- */
+  function refresh() {
+    const pts = getPoints();
+    const f = fit(pts);
+    const u = state.unit;
+
+    document.querySelectorAll('.u').forEach(el => { el.textContent = u; });
+
+    // data status
+    const bad = document.querySelectorAll('input.cell.invalid').length;
+    let s = '<b>' + pts.length + '</b> data point' + (pts.length === 1 ? '' : 's') + ' plotted.';
+    if (bad) s += ' <span class="warn">' + bad + ' entr' + (bad === 1 ? 'y needs' : 'ies need') + ' checking (shown in red).</span>';
+    $('dataStatus').innerHTML = s;
+
+    // steps
+    ['step1', 'step2', 'step3'].forEach((id, i) => {
+      const el = $(id), n = i + 1;
+      el.classList.toggle('done', state.stage > n || (n === 3 && state.stage === 3 && false));
+      el.classList.toggle('active', state.stage === n);
+    });
+    if (state.stage === 3) $('step3').classList.add('active');
+
+    // step 2
+    $('s2Lock').hidden = state.stage >= 2;
+    $('s2Open').hidden = state.stage < 2;
+    $('fitWarn').textContent = (state.stage >= 2 && !f) ? 'The line cannot be drawn: please check that you have at least two points with different times.' : '';
+    $('detailsBtn').textContent = state.showDetails ? 'Hide slope details' : 'Show what the slope tells us';
+    $('detailsBox').hidden = !(state.showDetails && f);
+    if (f) {
+      $('detailsBox').innerHTML =
+        '<h3>What does the slope mean?</h3>' +
+        'On the best fit line, the distance increases by about <strong>' + fmt(f.m) + ' ' + u + '</strong> every second.<br>' +
+        'So the <strong>average speed</strong> of the ball is about <strong>' + fmt(f.m) + ' ' + u + '/s</strong>.' +
+        '<div class="muted" style="margin-top:6px">A steeper line means a faster ball.</div>';
+    }
+
+    // step 3
+    const maxT = getMaxT(pts);
+    $('maxTLabel').textContent = maxT === null ? '–' : fmt(maxT);
+    $('s3Locked').hidden = state.stage >= 2;
+    $('s3Body').hidden = state.stage < 2;
+    const lockPred = state.stage >= 3;
+    ['predT', 'predD', 'predReason'].forEach(id => { $(id).disabled = lockPred; });
+    $('savePredBtn').hidden = lockPred;
+    $('s3Pass').hidden = state.stage >= 3;
+    $('s3Results').hidden = state.stage < 3;
+    $('pass2').disabled = !state.predSaved;
+    $('unlock2').disabled = !state.predSaved;
+    if (!state.predSaved && state.stage === 2 && !$('msg2').textContent) {
+      $('msg2').className = 'msg'; $('msg2').textContent = 'Save your prediction above to enable this.';
+    } else if (state.predSaved && $('msg2').textContent === 'Save your prediction above to enable this.') {
+      $('msg2').textContent = '';
+    }
+
+    // legend
+    const pred = state.stage >= 2 ? getPred() : null;
+    $('kLine').hidden = !(state.stage >= 2 && f);
+    $('kExt').hidden = !(state.stage >= 3 && f);
+    $('kProj').hidden = !(state.stage >= 3 && f);
+    $('kPred').hidden = !pred;
+
+    // hint
+    const hints = {
+      1: '📍 This is a <strong>scatter diagram</strong> of your results. Each dot is one measurement.',
+      2: '📏 The best fit line is drawn across the range of your data only.',
+      3: '👆 Tap anywhere on the graph to read the distance at a different time from the extended line.'
+    };
+    $('graphHint').innerHTML = hints[state.stage];
+
+    renderResults();
+    draw();
+  }
+
+  /* ---------- Drawing ---------- */
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+  }
+  function labelBox(text, cx, cy, bg, align) {
+    ctx.font = '600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+    const w = ctx.measureText(text).width + 12, h = 20;
+    let x = align === 'right' ? cx - w : cx - w / 2;
+    x = Math.max(2, x);
+    roundRect(x, cy - h / 2, w, h, 5);
+    ctx.fillStyle = bg; ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(text, x + 6, cy + 0.5);
+  }
+
+  function draw() {
+    const W = canvas.clientWidth, H = canvas.clientHeight;
+    if (!W || !H) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    const cw = Math.round(W * dpr), ch = Math.round(H * dpr);
+    if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+
+    const u = state.unit;
+    const pts = getPoints();
+    const f = state.stage >= 2 ? fit(pts) : null;
+    const pred = state.stage >= 2 ? getPred() : null;
+
+    const xs = pts.map(p => p.t), ys = pts.map(p => p.d);
+    if (pred) { xs.push(pred.t); ys.push(pred.d); }
+    if (state.stage >= 3 && f) xs.push(state.viewMaxT || 0);
+    const empty = pts.length === 0;
+
+    const small = W < 480;
+    const L = small ? 60 : 74, R = small ? 16 : 28, T = 20, B = small ? 52 : 60;
+    const PW = W - L - R, PH = H - T - B;
+
+    // X range
+    const xMin = 0;
+    let xMaxRaw = xs.length ? Math.max.apply(null, xs.concat([0])) : 10;
+    if (xMaxRaw <= xMin) xMaxRaw = xMin + 5;
+    const xStep = niceStep((xMaxRaw - xMin) / Math.max(4, Math.floor(PW / 70)));
+    let xMax = Math.ceil(xMaxRaw / xStep - 1e-9) * xStep;
+    if (xMax - xMaxRaw < xStep * 0.25) xMax += xStep;
+
+    // Y range
+    if (f && state.stage >= 3) { ys.push(f.at(0), f.at(xMax)); }
+    if (f && state.stage === 2 && pts.length) {
+      const tmin = Math.min.apply(null, pts.map(p => p.t)), tmax = getMaxT(pts);
+      ys.push(f.at(tmin), f.at(tmax));
+    }
+    let yMinRaw = ys.length ? Math.min.apply(null, ys.concat([0])) : 0;
+    let yMaxRaw = ys.length ? Math.max.apply(null, ys.concat([0])) : 100;
+    if (yMaxRaw - yMinRaw < 1e-9) yMaxRaw = yMinRaw + 10;
+    const yStep = niceStep((yMaxRaw - yMinRaw) / Math.max(4, Math.floor(PH / 55)));
+    let yMax = Math.ceil(yMaxRaw / yStep - 1e-9) * yStep;
+    if (yMax - yMaxRaw < yStep * 0.2) yMax += yStep;
+    let yMin = yMinRaw < 0 ? Math.floor(yMinRaw / yStep - 1e-9) * yStep : 0;
+
+    const X = (v) => L + (v - xMin) / (xMax - xMin) * PW;
+    const Y = (v) => T + PH - (v - yMin) / (yMax - yMin) * PH;
+    state.geom = { L, R, T, B, W, H, xMin, xMax };
+
+    // minor grid
+    ctx.lineWidth = 1;
+    const xMinor = xStep / 5, yMinor = yStep / 5;
+    if (PW / ((xMax - xMin) / xMinor) > 7) {
+      ctx.strokeStyle = COLORS.gridMinor; ctx.beginPath();
+      for (let v = xMin; v <= xMax + 1e-9; v += xMinor) { const x = Math.round(X(v)) + 0.5; ctx.moveTo(x, T); ctx.lineTo(x, T + PH); }
+      ctx.stroke();
+    }
+    if (PH / ((yMax - yMin) / yMinor) > 7) {
+      ctx.strokeStyle = COLORS.gridMinor; ctx.beginPath();
+      for (let v = yMin; v <= yMax + 1e-9; v += yMinor) { const y = Math.round(Y(v)) + 0.5; ctx.moveTo(L, y); ctx.lineTo(L + PW, y); }
+      ctx.stroke();
+    }
+    // major grid + tick labels
+    ctx.strokeStyle = COLORS.grid; ctx.beginPath();
+    ctx.fillStyle = COLORS.text;
+    ctx.font = '12px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    for (let i = 0; ; i++) {
+      const v = xMin + i * xStep; if (v > xMax + 1e-9) break;
+      const x = Math.round(X(v)) + 0.5; ctx.moveTo(x, T); ctx.lineTo(x, T + PH);
+      ctx.fillText(fmtTick(v), x, T + PH + 8);
+    }
+    ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    for (let i = 0; ; i++) {
+      const v = yMin + i * yStep; if (v > yMax + 1e-9) break;
+      const y = Math.round(Y(v)) + 0.5; ctx.moveTo(L, y); ctx.lineTo(L + PW, y);
+      ctx.fillText(fmtTick(v), L - 8, y);
+    }
+    ctx.stroke();
+
+    // axes
+    ctx.strokeStyle = COLORS.axis; ctx.lineWidth = 1.6; ctx.beginPath();
+    ctx.moveTo(L, T); ctx.lineTo(L, T + PH); ctx.lineTo(L + PW, T + PH);
+    if (yMin < 0) { const y0 = Math.round(Y(0)) + 0.5; ctx.moveTo(L, y0); ctx.lineTo(L + PW, y0); }
+    ctx.stroke();
+
+    // axis titles
+    ctx.fillStyle = '#26323f';
+    ctx.font = '600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+    ctx.fillText('Time (s)', L + PW / 2, H - 8);
+    ctx.save();
+    ctx.translate(15, T + PH / 2); ctx.rotate(-Math.PI / 2);
+    ctx.textBaseline = 'middle';
+    ctx.fillText('Distance from starting point (' + u + ')', 0, 0);
+    ctx.restore();
+
+    // clip to plot area
+    ctx.save();
+    ctx.beginPath(); ctx.rect(L, T, PW, PH); ctx.clip();
+
+    // best fit line
+    if (f && pts.length) {
+      const tmin = Math.min.apply(null, pts.map(p => p.t)), tmax = getMaxT(pts);
+      ctx.strokeStyle = COLORS.primary; ctx.lineWidth = 3; ctx.lineCap = 'round';
+      ctx.setLineDash([]);
+      ctx.beginPath(); ctx.moveTo(X(tmin), Y(f.at(tmin))); ctx.lineTo(X(tmax), Y(f.at(tmax))); ctx.stroke();
+      if (state.stage >= 3) {
+        ctx.setLineDash([9, 7]); ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.moveTo(X(tmax), Y(f.at(tmax))); ctx.lineTo(X(xMax), Y(f.at(xMax))); ctx.stroke();
+        if (tmin > xMin) { ctx.beginPath(); ctx.moveTo(X(xMin), Y(f.at(xMin))); ctx.lineTo(X(tmin), Y(f.at(tmin))); ctx.stroke(); }
+        ctx.setLineDash([]);
+      }
+    }
+
+    // projection lines
+    let proj = null;
+    if (state.stage >= 3 && f && isNum(state.probeT)) {
+      const pt = state.probeT, yv = f.at(pt);
+      const px = X(pt), py = Y(yv), baseY = Y(Math.max(yMin, 0) === 0 && yMin >= 0 ? yMin : 0);
+      ctx.strokeStyle = COLORS.accent; ctx.lineWidth = 2; ctx.setLineDash([6, 5]);
+      ctx.beginPath(); ctx.moveTo(px, T + PH); ctx.lineTo(px, py); ctx.lineTo(L, py); ctx.stroke();
+      ctx.setLineDash([]);
+      proj = { pt, yv, px, py };
+      void baseY;
+    }
+
+    // prediction point (diamond)
+    if (pred) {
+      const x = X(pred.t), y = Y(pred.d), s = 8;
+      ctx.fillStyle = COLORS.purple; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(x, y - s); ctx.lineTo(x + s, y); ctx.lineTo(x, y + s); ctx.lineTo(x - s, y); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+    }
+
+    // data points
+    pts.forEach(p => {
+      ctx.beginPath(); ctx.arc(X(p.t), Y(p.d), 6, 0, Math.PI * 2);
+      ctx.fillStyle = COLORS.navy; ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke();
+    });
+
+    // projection point
+    if (proj) {
+      ctx.beginPath(); ctx.arc(proj.px, proj.py, 7, 0, Math.PI * 2);
+      ctx.fillStyle = COLORS.accent; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#fff'; ctx.stroke();
+    }
+    ctx.restore();
+
+    // labels outside clip
+    if (pred) {
+      const x = X(pred.t), y = Y(pred.d);
+      ctx.font = '600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+      ctx.fillStyle = COLORS.purple; ctx.textBaseline = 'middle';
+      const txt = 'Your prediction';
+      const tw = ctx.measureText(txt).width;
+      if (x + 14 + tw < W - 4) { ctx.textAlign = 'left'; ctx.fillText(txt, x + 13, y); }
+      else { ctx.textAlign = 'right'; ctx.fillText(txt, x - 13, y); }
+    }
+    if (proj) {
+      if (proj.px >= L - 1 && proj.px <= L + PW + 1) labelBox(fmt(proj.pt) + ' s', proj.px, T + PH + 15, COLORS.accent);
+      if (proj.py >= T - 1 && proj.py <= T + PH + 1) labelBox(fmt(proj.yv) + ' ' + u, L - 4, proj.py, COLORS.accent, 'right');
+    }
+
+    if (empty) {
+      ctx.fillStyle = '#8a96a6';
+      ctx.font = '15px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('Enter your results to plot the points', L + PW / 2, T + PH / 2);
+    }
+  }
+
+  /* ---------- Save image ---------- */
+  $('saveImgBtn').addEventListener('click', () => {
+    draw();
+    const dpr = canvas.width / canvas.clientWidth;
+    const head = Math.round(44 * dpr);
+    const c = document.createElement('canvas');
+    c.width = canvas.width; c.height = canvas.height + head;
+    const x = c.getContext('2d');
+    x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+    x.fillStyle = '#0f2a4a';
+    x.font = '600 ' + Math.round(16 * dpr) + 'px -apple-system, Arial, sans-serif';
+    x.textBaseline = 'middle';
+    const title = 'Distance–Time Graph' + (state.group ? ' · ' + state.group : '');
+    x.fillText(title, 16 * dpr, head / 2);
+    x.drawImage(canvas, 0, head);
+    const url = c.toDataURL('image/png');
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'best-fit-line' + (state.group ? '-' + state.group.replace(/[^\w\-]+/g, '_') : '') + '.png';
+    document.body.appendChild(a); a.click(); a.remove();
+  });
+
+  /* ---------- Reset ---------- */
+  $('resetBtn').addEventListener('click', () => {
+    if (!confirm('Reset everything? All data and predictions will be cleared.')) return;
+    try { localStorage.removeItem(CONFIG.STORAGE_KEY); } catch (e) {}
+    state.rows = defaultRows(); state.unit = 'cm'; state.group = '';
+    state.stage = 1; state.pred = { t: '', d: '', reason: '' }; state.predSaved = false;
+    state.probeT = null; state.viewMaxT = 0; state.showDetails = false;
+    syncInputs(); renderTable();
+    ['msg1', 'msg2', 'predMsg'].forEach(id => setMsg($(id), ''));
+    refresh();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  function syncInputs() {
+    $('groupName').value = state.group;
+    $('unitSel').value = state.unit;
+    $('predT').value = state.pred.t;
+    $('predD').value = state.pred.d;
+    $('predReason').value = state.pred.reason;
+  }
+
+  /* ---------- Init ---------- */
+  load();
+  if (!state.rows.length) state.rows = defaultRows();
+  syncInputs();
+  renderTable();
+  refresh();
+
+  if (window.ResizeObserver) new ResizeObserver(() => draw()).observe($('chartWrap'));
+  window.addEventListener('resize', draw);
+  window.addEventListener('orientationchange', () => setTimeout(draw, 250));
+})();
+</script>
+</body>
+</html>
